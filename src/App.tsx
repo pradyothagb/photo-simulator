@@ -267,12 +267,13 @@ function App() {
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
-  // Floating (picture-in-picture) preview, remembered between visits.
+  // Floating (picture-in-picture) preview: on by default so the preview is
+  // always in view; docking is remembered between visits.
   const [floating, setFloatingState] = useState(() => {
     try {
-      return localStorage.getItem(FLOAT_KEY) === "1";
+      return localStorage.getItem(FLOAT_KEY) !== "0";
     } catch {
-      return false;
+      return true;
     }
   });
   const setFloating = (on: boolean) => {
