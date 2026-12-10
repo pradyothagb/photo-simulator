@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Flex, IconButton, Text, Tooltip, useColorModeValue } from "@chakra-ui/react";
 import { FiMaximize2, FiMinimize2, FiMove } from "react-icons/fi";
 import { TbPictureInPictureOff } from "react-icons/tb";
@@ -40,8 +40,8 @@ export default function FloatingPanel({
     const saved = loadSaved();
     const size: Size = saved?.size ?? (window.innerWidth < 640 ? "small" : "large");
     const w = Math.min(SIZES[size], window.innerWidth - 2 * MARGIN);
-    // default: top-right corner
-    return saved ?? { x: window.innerWidth - w - MARGIN - 8, y: MARGIN + 8, size };
+    // default: bottom-right corner (y is pulled up to fit once measured)
+    return saved ?? { x: window.innerWidth - w - MARGIN - 8, y: window.innerHeight, size };
   });
   const width = Math.min(
     SIZES[state.size],
@@ -60,7 +60,7 @@ export default function FloatingPanel({
     };
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onResize = () => setState((s) => clampToView(s));
     onResize();
     window.addEventListener("resize", onResize);
