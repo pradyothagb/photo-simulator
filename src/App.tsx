@@ -22,10 +22,19 @@ import {
   IconButton,
   useColorMode,
   useColorModeValue,
+  useBreakpointValue,
   Tooltip,
   Checkbox,
 } from "@chakra-ui/react";
-import { TbRuler, TbAperture, TbZoomIn, TbUser, TbArrowsVertical } from "react-icons/tb";
+import {
+  TbRuler,
+  TbAperture,
+  TbZoomIn,
+  TbUser,
+  TbArrowsVertical,
+  TbPictureInPictureOn,
+  TbPictureInPictureOff,
+} from "react-icons/tb";
 import { FiCamera, FiSun, FiMoon } from "react-icons/fi";
 import { toImperial, toMetric } from "./utils/units";
 import { buildNativeSelectStyles } from "./selectStyles";
@@ -35,6 +44,7 @@ import { DICT, LANGUAGES, fill, loadLang, saveLang, type Lang } from "./i18n";
 import PhotographyGraphic, { SUBJECTS } from "./PhotographyGraphic";
 import MonitorView from "./MonitorView";
 import Joystick from "./Joystick";
+import FloatingPanel from "./FloatingPanel";
 import {
   captureSvg,
   deletePhoto,
@@ -199,6 +209,7 @@ const COMMON_SETUPS: {
 const SYSTEMS = ["Metric", "Imperial"] as const;
 
 const SOUND_KEY = "dof-shutter-sound";
+const FLOAT_KEY = "dof-float-preview";
 function loadSoundPref() {
   try {
     return localStorage.getItem(SOUND_KEY) !== "off";
@@ -217,6 +228,28 @@ const CAMERA_OFFSET_MAX = 120;
 // second, so the subject crosses the frame at the same pace for any lens.
 const JOYSTICK_FRAMES_PER_SEC = 0.6;
 
+// Drop slider tick labels that would sit closer than minGap (a fraction of
+// the track) to the previous one, so the numbers never run together.
+function thinMarks<T>(
+  marks: T[],
+  pos: (m: T) => number,
+  min: number,
+  max: number,
+  minGap: number
+): T[] {
+  const out: T[] = [];
+  let last = -Infinity;
+  for (const m of marks) {
+    const f = (pos(m) - min) / (max - min);
+    if (f < -0.001 || f > 1.001) continue;
+    if (f - last >= minGap) {
+      out.push(m);
+      last = f;
+    }
+  }
+  return out;
+}
+
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
@@ -234,6 +267,22 @@ function App() {
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  // Floating (picture-in-picture) preview, remembered between visits.
+  const [floating, setFloatingState] = useState(() => {
+    try {
+      return localStorage.getItem(FLOAT_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const setFloating = (on: boolean) => {
+    setFloatingState(on);
+    try {
+      localStorage.setItem(FLOAT_KEY, on ? "1" : "0");
+    } catch {
+      /* storage unavailable */
+    }
+  };
   const [flashKey, setFlashKey] = useState(0);
   const [shooting, setShooting] = useState(false);
   const [shutterSound, setShutterSound] = useState(loadSoundPref);
@@ -275,6 +324,7 @@ function App() {
 const [customSensorHeight, setCustomSensorHeight] = useState(24);
 
   const { colorMode, toggleColorMode } = useColorMode();
+  const narrow = useBreakpointValue({ base: true, md: false }) ?? false;
   const [lang, setLangState] = useState<Lang>(loadLang);
   const t = DICT[lang];
   const setLang = (l: Lang) => {
@@ -537,6 +587,9 @@ const cropFactor = isCustomSensor
     void deletePhoto(id);
   };
 
+  // narrower track on phones: labels need a larger share of it
+  const markGap = narrow ? 0.11 : 0.045;
+
   const labelStyles = {
     mt: "2",
     ml: "-2.5",
@@ -568,6 +621,73 @@ const cropFactor = isCustomSensor
         }));
     }
   }, [system, farDistanceInInches]);
+
+  // The camera monitor + shutter. Rendered in the page, or inside the
+  // floating window when the preview is popped out.
+  const renderPreview = (compact: boolean) => (
+    <>
+            <MonitorView
+              focalLength={focalLengthInMillimeters}
+              aperture={aperture}
+              distanceInInches={distanceToSubjectInInches}
+              cameraHeightInInches={cameraHeightInInches}
+              cameraOffsetInches={cameraOffsetInches}
+              onDragSubject={(dx, dy) => moveCamera(-dx, dy)}
+              svgRef={monitorSvgRef}
+              flashKey={flashKey}
+              sensorHeightMM={sensorHeight}
+              cocMM={circleOfConfusionInMillimeters}
+              subject={subject as keyof typeof SUBJECTS}
+              hudLabel={convertUnits(distanceToSubjectInInches, 0)}
+              title={t.monitor}
+              compact={compact}
+              headerAction={
+                <Tooltip label={t.floatPreview}>
+                  <IconButton
+                    aria-label={t.floatPreview}
+                    icon={<TbPictureInPictureOn />}
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setFloating(true)}
+                  />
+                </Tooltip>
+              }
+              caption={scene.palette.indoor ? t.monitorCaptionIndoor : t.monitorCaption}
+              palette={scene.palette}
+              exposureDelta={exposureDelta}
+              cast={cast}
+              noise={grain}
+              shutterLabel={formatShutter(shutter)}
+              isoLabel={isoLabel}
+              cpl={cplEffect}
+              uv={uvOn}
+              filterTag={filterTag}
+              logView={isLog && !lutPreview}
+              profileTag={isLog ? `${logProfile!.name}${lutPreview ? " + LUT" : ""}` : ""}
+            />
+
+            <ShutterBar
+              latest={photos[photos.length - 1]}
+              count={photos.length}
+              busy={shooting}
+              sound={shutterSound}
+              onToggleSound={() =>
+                setShutterSound((on) => {
+                  try {
+                    localStorage.setItem(SOUND_KEY, on ? "off" : "on");
+                  } catch {
+                    /* storage unavailable */
+                  }
+                  return !on;
+                })
+              }
+              onShoot={takePhoto}
+              onOpenGallery={() => setGalleryOpen(true)}
+              labels={photoLabels}
+              compact={compact}
+            />
+    </>
+  );
 
   return (
     <>
@@ -636,7 +756,7 @@ const cropFactor = isCustomSensor
 
       {/* ── DoF Stats Panel ── */}
       <Box px={6} pt={2}>
-        <SimpleGrid columns={4} spacing={3}>
+        <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3}>
           {[
             {
               label: t.near,
@@ -823,8 +943,8 @@ const cropFactor = isCustomSensor
 
         {/* Subject Distance */}
         <Box pt={6}>
-          <Flex gap={2} align="center">
-            <Flex w="20%" justify="flex-end" align="center" gap={1.5} direction="column">
+          <Flex gap={2} align={{ base: "stretch", md: "center" }} direction={{ base: "column", md: "row" }}>
+            <Flex w={{ base: "100%", md: "20%" }} justify={{ base: "space-between", md: "flex-end" }} align="center" gap={1.5} direction={{ base: "row", md: "column" }}>
               <Flex align="center" gap={1.5}>
                 <Icon as={TbRuler} boxSize={4} color={mutedText} />
                 <Text fontSize="sm" textAlign="right">
@@ -835,8 +955,8 @@ const cropFactor = isCustomSensor
                 {convertUnits(distanceToSubjectInInches, 1)}
               </Text>
             </Flex>
-            <Box flexGrow={1}>
-              <Slider
+            <Box flexGrow={1} px={{ base: 3, md: 0 }} pb={{ base: 4, md: 0 }}>
+              <Slider focusThumbOnChange={false}
                 aria-label="distance to subject"
                 colorScheme="blue"
                 value={distanceToSubjectInInches}
@@ -845,7 +965,7 @@ const cropFactor = isCustomSensor
                 max={400}
                 step={1}
               >
-                {distanceMarks.map(({ label, value }) => (
+                {thinMarks(distanceMarks, (m) => m.value, 10, 400, markGap).map(({ label, value }) => (
                   <SliderMark key={value} value={value} {...labelStyles}>
                     {label}
                   </SliderMark>
@@ -861,8 +981,8 @@ const cropFactor = isCustomSensor
 
         {/* Camera Height */}
         <Box pt={6}>
-          <Flex gap={2} align="center">
-            <Flex w="20%" justify="flex-end" align="center" gap={1.5} direction="column">
+          <Flex gap={2} align={{ base: "stretch", md: "center" }} direction={{ base: "column", md: "row" }}>
+            <Flex w={{ base: "100%", md: "20%" }} justify={{ base: "space-between", md: "flex-end" }} align="center" gap={1.5} direction={{ base: "row", md: "column" }}>
               <Flex align="center" gap={1.5}>
                 <Icon as={TbArrowsVertical} boxSize={4} color={mutedText} />
                 <Text fontSize="sm" textAlign="right">
@@ -873,8 +993,8 @@ const cropFactor = isCustomSensor
                 {convertUnits(cameraHeightInInches, 1)}
               </Text>
             </Flex>
-            <Box flexGrow={1}>
-              <Slider
+            <Box flexGrow={1} px={{ base: 3, md: 0 }} pb={{ base: 4, md: 0 }}>
+              <Slider focusThumbOnChange={false}
                 aria-label="camera height"
                 colorScheme="blue"
                 value={cameraHeightInInches}
@@ -883,7 +1003,7 @@ const cropFactor = isCustomSensor
                 max={CAMERA_HEIGHT_MAX}
                 step={1}
               >
-                {cameraHeightMarks.map(({ label, value }) => (
+                {thinMarks(cameraHeightMarks, (m) => m.value, CAMERA_HEIGHT_MIN, CAMERA_HEIGHT_MAX, markGap).map(({ label, value }) => (
                   <SliderMark key={value} value={value} {...labelStyles}>
                     {label}
                   </SliderMark>
@@ -899,8 +1019,8 @@ const cropFactor = isCustomSensor
 
         {/* Focal Length */}
         <Box pt={6}>
-          <Flex gap={2} align="center">
-            <Flex w="20%" justify="flex-end" align="center" gap={1.5} direction="column">
+          <Flex gap={2} align={{ base: "stretch", md: "center" }} direction={{ base: "column", md: "row" }}>
+            <Flex w={{ base: "100%", md: "20%" }} justify={{ base: "space-between", md: "flex-end" }} align="center" gap={1.5} direction={{ base: "row", md: "column" }}>
               <Flex align="center" gap={1.5}>
                 <Icon as={TbZoomIn} boxSize={4} color={mutedText} />
                 <Text fontSize="sm" textAlign="right">
@@ -911,8 +1031,8 @@ const cropFactor = isCustomSensor
                 {Math.round(focalLengthInMillimeters)} mm
               </Text>
             </Flex>
-            <Box flexGrow={1}>
-              <Slider
+            <Box flexGrow={1} px={{ base: 3, md: 0 }} pb={{ base: 4, md: 0 }}>
+              <Slider focusThumbOnChange={false}
                 aria-label="focal length"
                 colorScheme="blue"
                 value={focalLengthInMillimeters}
@@ -922,7 +1042,7 @@ const cropFactor = isCustomSensor
                 isDisabled={isPrime}
                 step={1}
               >
-                {focalMarks
+                {thinMarks(focalMarks, (v) => v, focalMin, focalMax, markGap)
                   .map((val) => (
                   <SliderMark key={val} value={val} {...labelStyles}>
                     {val}
@@ -936,7 +1056,7 @@ const cropFactor = isCustomSensor
             </Box>
           </Flex>
           <Flex gap={2} mt={2}>
-            <Box w="20%"></Box>
+            <Box w="20%" display={{ base: "none", md: "block" }}></Box>
             <Box flexGrow={1}>
               <Flex justify="space-between" align="center">
                 <img src={Fisheye} alt="Fisheye lens" style={{ height: 50 }} />
@@ -957,8 +1077,8 @@ const cropFactor = isCustomSensor
 
         {/* Aperture */}
         <Box pt={6}>
-          <Flex gap={2} align="center">
-            <Flex w="20%" justify="flex-end" align="center" gap={1.5} direction="column">
+          <Flex gap={2} align={{ base: "stretch", md: "center" }} direction={{ base: "column", md: "row" }}>
+            <Flex w={{ base: "100%", md: "20%" }} justify={{ base: "space-between", md: "flex-end" }} align="center" gap={1.5} direction={{ base: "row", md: "column" }}>
               <Flex align="center" gap={1.5}>
                 <Icon as={TbAperture} boxSize={4} color={mutedText} />
                 <Text fontSize="sm">{t.aperture}</Text>
@@ -967,8 +1087,8 @@ const cropFactor = isCustomSensor
                 f/{aperture.toFixed(1)}
               </Text>
             </Flex>
-            <Box flexGrow={1}>
-              <Slider
+            <Box flexGrow={1} px={{ base: 3, md: 0 }} pb={{ base: 4, md: 0 }}>
+              <Slider focusThumbOnChange={false}
                 aria-label="aperture"
                 colorScheme="blue"
                 value={aperture}
@@ -978,7 +1098,7 @@ const cropFactor = isCustomSensor
                 max={22}
                 step={0.1}
               >
-                {[0.8, 1.4, 1.8, 2.8, 4, 5.6, 8, 11, 16, 22].filter((v) => v >= apertureMin).map((val) => (
+                {thinMarks([0.8, 1.4, 1.8, 2.8, 4, 5.6, 8, 11, 16, 22], (v) => v, apertureMin, 22, markGap).map((val) => (
                   <SliderMark key={val} value={val} {...labelStyles}>
                     {val}
                   </SliderMark>
@@ -1185,53 +1305,48 @@ const cropFactor = isCustomSensor
         top={0}
         order={{ base: -1, lg: 0 }}
       >
-        <MonitorView
-          focalLength={focalLengthInMillimeters}
-          aperture={aperture}
-          distanceInInches={distanceToSubjectInInches}
-          cameraHeightInInches={cameraHeightInInches}
-          cameraOffsetInches={cameraOffsetInches}
-          onDragSubject={(dx, dy) => moveCamera(-dx, dy)}
-          svgRef={monitorSvgRef}
-          flashKey={flashKey}
-          sensorHeightMM={sensorHeight}
-          cocMM={circleOfConfusionInMillimeters}
-          subject={subject as keyof typeof SUBJECTS}
-          hudLabel={convertUnits(distanceToSubjectInInches, 0)}
-          title={t.monitor}
-          caption={scene.palette.indoor ? t.monitorCaptionIndoor : t.monitorCaption}
-          palette={scene.palette}
-          exposureDelta={exposureDelta}
-          cast={cast}
-          noise={grain}
-          shutterLabel={formatShutter(shutter)}
-          isoLabel={isoLabel}
-          cpl={cplEffect}
-          uv={uvOn}
-          filterTag={filterTag}
-          logView={isLog && !lutPreview}
-          profileTag={isLog ? `${logProfile!.name}${lutPreview ? " + LUT" : ""}` : ""}
-        />
-
-        <ShutterBar
-          latest={photos[photos.length - 1]}
-          count={photos.length}
-          busy={shooting}
-          sound={shutterSound}
-          onToggleSound={() =>
-            setShutterSound((on) => {
-              try {
-                localStorage.setItem(SOUND_KEY, on ? "off" : "on");
-              } catch {
-                /* storage unavailable */
-              }
-              return !on;
-            })
-          }
-          onShoot={takePhoto}
-          onOpenGallery={() => setGalleryOpen(true)}
-          labels={photoLabels}
-        />
+        {floating ? (
+          <Flex
+            align="center"
+            justify="space-between"
+            gap={3}
+            bg={cardBg}
+            border="1px dashed"
+            borderColor={borderColor}
+            rounded="lg"
+            px={3}
+            py={2}
+          >
+            <Text fontSize="sm" color={mutedText}>
+              {t.previewFloating}
+            </Text>
+            <Button
+              size="sm"
+              variant="outline"
+              flexShrink={0}
+              leftIcon={<TbPictureInPictureOff />}
+              onClick={() => setFloating(false)}
+            >
+              {t.dockPreview}
+            </Button>
+          </Flex>
+        ) : (
+          renderPreview(false)
+        )}
+        {floating && (
+          <FloatingPanel
+            title={t.monitor}
+            onDock={() => setFloating(false)}
+            labels={{
+              dock: t.dockPreview,
+              bigger: t.biggerPreview,
+              smaller: t.smallerPreview,
+              move: t.moveWindow,
+            }}
+          >
+            {renderPreview(true)}
+          </FloatingPanel>
+        )}
 
         {/* Camera position joystick */}
         <Flex mt={4} gap={4} align="center" bg={cardBg} border="1px" borderColor={borderColor} rounded="lg" p={3}>
@@ -1298,7 +1413,7 @@ const cropFactor = isCustomSensor
             <Text fontSize="sm">{t.lightIntensity}</Text>
             <Text fontSize="sm" color={mutedText}>{lightBoost > 0 ? "+" : ""}{lightBoost.toFixed(1)} EV</Text>
           </Flex>
-          <Slider aria-label={t.lightIntensity} value={lightBoost} min={-4} max={4} step={0.1} onChange={setLightBoost} colorScheme="yellow">
+          <Slider focusThumbOnChange={false} aria-label={t.lightIntensity} value={lightBoost} min={-4} max={4} step={0.1} onChange={setLightBoost} colorScheme="yellow">
             <SliderTrack><SliderFilledTrack /></SliderTrack>
             <SliderThumb />
           </Slider>
@@ -1307,7 +1422,7 @@ const cropFactor = isCustomSensor
             <Text fontSize="sm">{t.lightColor}</Text>
             <Text fontSize="sm" color={mutedText}>{lightK} K</Text>
           </Flex>
-          <Slider aria-label={t.lightColor} value={lightK} min={2000} max={10000} step={100} onChange={setLightK}>
+          <Slider focusThumbOnChange={false} aria-label={t.lightColor} value={lightK} min={2000} max={10000} step={100} onChange={setLightK}>
             <SliderTrack bgGradient="linear(to-r, #ff8a2a, #ffd9a0, #ffffff, #cfe0ff, #8fb4ff)" h="6px">
               <SliderFilledTrack bg="transparent" />
             </SliderTrack>
@@ -1372,7 +1487,7 @@ const cropFactor = isCustomSensor
           {wbMode === "kelvin" && (
             <Box mt={2}>
               <Flex justify="flex-end"><Text fontSize="xs" color={mutedText}>{wbManualK} K</Text></Flex>
-              <Slider aria-label={t.wb} value={wbManualK} min={2500} max={10000} step={100} onChange={setWbManualK}>
+              <Slider focusThumbOnChange={false} aria-label={t.wb} value={wbManualK} min={2500} max={10000} step={100} onChange={setWbManualK}>
                 <SliderTrack bgGradient="linear(to-r, #8fb4ff, #cfe0ff, #ffffff, #ffd9a0, #ff8a2a)" h="6px">
                   <SliderFilledTrack bg="transparent" />
                 </SliderTrack>
@@ -1397,7 +1512,7 @@ const cropFactor = isCustomSensor
           {ndId === "vnd" && (
             <Box mt={2}>
               <Flex justify="flex-end"><Text fontSize="xs" color={mutedText}>{fill(t.stops, vndStops)}</Text></Flex>
-              <Slider aria-label={t.ndVariable} value={vndStops} min={1} max={9} step={0.5} onChange={setVndStops} colorScheme="gray">
+              <Slider focusThumbOnChange={false} aria-label={t.ndVariable} value={vndStops} min={1} max={9} step={0.5} onChange={setVndStops} colorScheme="gray">
                 <SliderTrack><SliderFilledTrack /></SliderTrack>
                 <SliderThumb />
               </Slider>
@@ -1410,7 +1525,7 @@ const cropFactor = isCustomSensor
           {cplOn && (
             <Box mt={2}>
               <Flex justify="space-between"><Text fontSize="xs" color={mutedText}>{t.cplRotation}</Text><Text fontSize="xs" color={mutedText}>{cplRot}°</Text></Flex>
-              <Slider aria-label={t.cplRotation} value={cplRot} min={0} max={90} step={1} onChange={setCplRot} colorScheme="cyan">
+              <Slider focusThumbOnChange={false} aria-label={t.cplRotation} value={cplRot} min={0} max={90} step={1} onChange={setCplRot} colorScheme="cyan">
                 <SliderTrack><SliderFilledTrack /></SliderTrack>
                 <SliderThumb />
               </Slider>
