@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { Box, Text, useColorModeValue } from "@chakra-ui/react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Box, Flex, Text, useColorModeValue } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 import { SUBJECTS } from "./PhotographyGraphic";
 import type { ScenePalette } from "./lighting";
@@ -31,6 +31,10 @@ type Props = {
   onDragSubject?: (dxInches: number, dyInches: number) => void;
   /** Ref to the monitor's <svg>, e.g. to capture a photo of it. */
   svgRef?: React.RefObject<SVGSVGElement>;
+  /** Button(s) shown at the right of the title, e.g. "float". */
+  headerAction?: ReactNode;
+  /** Hide the title and caption (used inside the floating window). */
+  compact?: boolean;
   /** Increment to play the shutter flash. */
   flashKey?: number;
   sensorHeightMM: number;
@@ -61,6 +65,8 @@ export default function MonitorView({
   onDragSubject,
   svgRef: externalSvgRef,
   flashKey = 0,
+  headerAction,
+  compact = false,
   sensorHeightMM,
   cocMM,
   subject,
@@ -197,20 +203,29 @@ export default function MonitorView({
 
   return (
     <Box>
-      <Text
-        fontSize="xs"
-        fontWeight="semibold"
-        color={muted}
-        textTransform="uppercase"
-        letterSpacing="wider"
-        mb={2}
-        textAlign="center"
-      >
-        {title}
-      </Text>
+      {!compact && (
+        <Flex align="center" justify="center" gap={2} mb={2} position="relative" minH="24px">
+          <Text
+            fontSize="xs"
+            fontWeight="semibold"
+            color={muted}
+            textTransform="uppercase"
+            letterSpacing="wider"
+            textAlign="center"
+            px={headerAction ? 8 : 0}
+          >
+            {title}
+          </Text>
+          {headerAction && (
+            <Box position="absolute" right={0} top="50%" transform="translateY(-50%)">
+              {headerAction}
+            </Box>
+          )}
+        </Flex>
+      )}
       <Box
         bg="#111"
-        p={{ base: 2, md: 3 }}
+        p={compact ? 1 : { base: 2, md: 3 }}
         rounded="xl"
         border="1px"
         borderColor={frameBorder}
@@ -482,9 +497,11 @@ export default function MonitorView({
         )}
         </Box>
       </Box>
-      <Text fontSize="xs" color={muted} mt={2} textAlign="center">
-        {caption}
-      </Text>
+      {!compact && (
+        <Text fontSize="xs" color={muted} mt={2} textAlign="center">
+          {caption}
+        </Text>
+      )}
     </Box>
   );
 }

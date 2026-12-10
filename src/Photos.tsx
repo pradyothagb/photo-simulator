@@ -66,6 +66,7 @@ export function ShutterBar({
   onShoot,
   onOpenGallery,
   labels,
+  compact = false,
 }: {
   latest?: PhotoItem;
   count: number;
@@ -75,19 +76,22 @@ export function ShutterBar({
   onShoot: () => void;
   onOpenGallery: () => void;
   labels: PhotoLabels;
+  compact?: boolean;
 }) {
+  const side = compact ? "40px" : "52px";
+  const shutterSize = compact ? "52px" : "68px";
   const ring = useColorModeValue("gray.800", "gray.100");
   const thumbBorder = useColorModeValue("gray.300", "gray.600");
   const muted = useColorModeValue("gray.500", "gray.400");
   return (
-    <Flex mt={3} align="center" justify="space-between" px={2}>
+    <Flex mt={compact ? 2 : 3} align="center" justify="space-between" px={compact ? 1 : 2}>
       <Tooltip label={labels.gallery}>
         <Box
           as="button"
           aria-label={`${labels.gallery} (${count})`}
           onClick={onOpenGallery}
-          w="52px"
-          h="52px"
+          w={side}
+          h={side}
           rounded="lg"
           overflow="hidden"
           border="2px solid"
@@ -148,10 +152,10 @@ export function ShutterBar({
         title={labels.takePhoto}
         onClick={onShoot}
         disabled={busy}
-        w="68px"
-        h="68px"
+        w={shutterSize}
+        h={shutterSize}
         rounded="full"
-        border="4px solid"
+        border={compact ? "3px solid" : "4px solid"}
         borderColor={ring}
         p="4px"
         bg="transparent"
@@ -171,9 +175,9 @@ export function ShutterBar({
           aria-pressed={sound}
           icon={sound ? <FiVolume2 /> : <FiVolumeX />}
           variant="ghost"
-          size="lg"
-          w="52px"
-          h="52px"
+          size={compact ? "md" : "lg"}
+          w={side}
+          h={side}
           rounded="full"
           onClick={onToggleSound}
         />

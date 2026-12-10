@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toImperial, toMetric } from "./utils/units";
 
 const SmallDog = () => (
@@ -211,17 +211,31 @@ export default function PhotographyGraphic({
   const top = Math.min(0, lensY - 8, height - maxCameraHeight - 8);
   const textFill = textColor ?? "currentColor";
   const clippedTextFill = "#1A202C";
+  // Labels are drawn in scene units, so on a narrow screen they shrink to
+  // a few pixels. Scale them (and the space they need) to stay >= ~9px.
+  const [pxPerUnit, setPxPerUnit] = useState<number | null>(null);
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() =>
+      setPxPerUnit(el.clientWidth / farDistanceInInches)
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [farDistanceInInches]);
+  const k = pxPerUnit ? Math.max(1, Math.min(4, 9 / (3 * pxPerUnit))) : 1;
+
   const shouldShowVerticalLabels =
-    farFocalPointInInches - nearFocalPointInInches > 18;
+    farFocalPointInInches - nearFocalPointInInches > 18 * k;
 
   function renderVerticalDistanceLabels(fill: string) {
     return (
       <>
         <text
           fill={fill}
-          fontSize={3}
+          fontSize={3 * k}
           textAnchor="start"
-          transform={`translate(${nearFocalPointInInches - 0.5} ${
+          transform={`translate(${nearFocalPointInInches - 0.5 * k} ${
             height - 1
           }) rotate(-90)`}
         >
@@ -229,9 +243,9 @@ export default function PhotographyGraphic({
         </text>
         <text
           fill={fill}
-          fontSize={3}
+          fontSize={3 * k}
           textAnchor="start"
-          transform={`translate(${farFocalPointInInches + 0.5} ${top + 1}) rotate(90)`}
+          transform={`translate(${farFocalPointInInches + 0.5 * k} ${top + 1}) rotate(90)`}
         >
           {convertUnits(farFocalPointInInches, 0)}
         </text>
@@ -252,6 +266,18 @@ export default function PhotographyGraphic({
   const legSpread = Math.min(8, Math.max(2, (height - tripodApex) * 0.25));
 
   return (
+    <div>
+    <div
+      style={{
+        color: textFill,
+        fontSize: 13,
+        fontWeight: 700,
+        lineHeight: 1.2,
+        marginBottom: 4,
+      }}
+    >
+      {focalLength}mm f/{aperture}
+    </div>
     <svg
       ref={svgRef}
       onPointerDown={onPointerDown}
@@ -259,7 +285,7 @@ export default function PhotographyGraphic({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={`-43.5 ${top} ${farDistanceInInches} ${height + 12 - top}`}
+      viewBox={`-43.5 ${top} ${farDistanceInInches} ${height + 12 * k - top}`}
       style={{ width: "100%", height: "auto", color: textColor, userSelect: "none" }}
     >
       <defs>
@@ -325,25 +351,25 @@ export default function PhotographyGraphic({
 
       <line
         x1={nearFocalPointInInches}
-        y1={height + 7}
+        y1={height + 7 * k}
         x2={nearFocalPointInInches}
-        y2={height + 9}
+        y2={height + 9 * k}
         stroke="#aaa"
         strokeWidth={0.2}
       />
       <line
         x1={farFocalPointInInches}
-        y1={height + 7}
+        y1={height + 7 * k}
         x2={farFocalPointInInches}
-        y2={height + 9}
+        y2={height + 9 * k}
         stroke="#aaa"
         strokeWidth={0.2}
       />
       <line
         x1={nearFocalPointInInches}
-        y1={height + 8}
+        y1={height + 8 * k}
         x2={farFocalPointInInches}
-        y2={height + 8}
+        y2={height + 8 * k}
         stroke="#aaa"
         strokeWidth={0.2}
       />
@@ -352,31 +378,21 @@ export default function PhotographyGraphic({
           nearFocalPointInInches +
           (farFocalPointInInches - nearFocalPointInInches) / 2
         }
-        y={height + 10.7}
+        y={height + 10.7 * k}
         fill={textFill}
-        fontSize={3}
+        fontSize={3 * k}
         textAnchor="middle"
       >
         {convertUnits(farFocalPointInInches - nearFocalPointInInches)}
       </text>
 
-      <text
-        x={-13}
-        y={top + 5}
-        fill={textFill}
-        fontSize={4}
-        fontWeight="bold"
-        textAnchor="end"
-      >
-        {focalLength}mm f/{aperture}
-      </text>
 
       {shouldShowVerticalLabels && renderVerticalDistanceLabels(textFill)}
       <text
         x={distanceToSubjectInInches}
-        y={height + 3.5}
+        y={height + 3.5 * k}
         fill={textFill}
-        fontSize={3}
+        fontSize={3 * k}
         textAnchor="middle"
       >
         {convertUnits(distanceToSubjectInInches, 0)}
@@ -416,5 +432,6 @@ export default function PhotographyGraphic({
         fillOpacity={0.2}
       />
     </svg>
+    </div>
   );
 }
