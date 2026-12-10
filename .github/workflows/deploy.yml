@@ -21,11 +21,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Build and deploy run as separate jobs: deploy-pages then looks up the
+  # artifact after the build job has finished, which avoids the "No artifacts
+  # named github-pages were found" race seen when both ran in one job.
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -46,6 +45,14 @@ jobs:
         with:
           # Upload dist folder
           path: "./dist"
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
