@@ -1361,16 +1361,16 @@ const cropFactor = isCustomSensor
         <Flex mt={4} gap={4} align="center" bg={cardBg} border="1px" borderColor={borderColor} rounded="lg" p={3}>
           <Joystick
             label={t.cameraPosition}
-            onMove={(x, y, dt) => {
-              // squared response: small pushes give fine control
+            onMove={(x, dt) => {
+              // left/right only; squared response gives fine control
               const frameH =
                 (distanceToSubjectInInches * sensorHeight) /
                 focalLengthInMillimeters;
               const v =
                 clamp(frameH * JOYSTICK_FRAMES_PER_SEC, 2, 60) *
-                Math.hypot(x, y) *
+                Math.abs(x) *
                 dt;
-              moveCamera(x * v, y * v);
+              moveCamera(x * v, 0);
             }}
           />
           <Box flex="1" minW={0}>
