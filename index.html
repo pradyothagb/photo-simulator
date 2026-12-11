@@ -6,8 +6,86 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Photo Simulator</title>
+    <style>
+      /* Opening animation: the aperture draws in, the blades spin closed,
+         then an iris opens onto the app. Markup and script are in <body>. */
+      #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+        --bg: #ffffff; --ink: #211f20; overflow: hidden; cursor: pointer; }
+      #splash.dark { --bg: #1a202c; --ink: #f2f2f2; }
+      #splash .iris { position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+        border-radius: 50%; transform: translate(-50%, -50%);
+        box-shadow: 0 0 0 200vmax var(--bg); }
+      #splash .mark { position: relative; display: grid; justify-items: center; gap: 18px; color: var(--ink);
+        font: 600 clamp(20px, 4vw, 28px)/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        letter-spacing: 0.02em; }
+      #splash svg { width: clamp(88px, 18vmin, 128px); height: auto; overflow: visible; }
+      #splash .ring { stroke-dasharray: 400; stroke-dashoffset: 400;
+        animation: sp-draw 0.7s cubic-bezier(.6,0,.3,1) forwards; }
+      #splash .inner { transform: scale(0.2); opacity: 0;
+        animation: sp-pop 0.55s 0.25s cubic-bezier(.2,1.4,.4,1) forwards; }
+      #splash .blades { transform: rotate(-120deg) scale(0.6); opacity: 0;
+        animation: sp-spin 0.85s 0.15s cubic-bezier(.2,.8,.2,1) forwards; }
+      #splash .name { opacity: 0; transform: translateY(8px);
+        animation: sp-up 0.5s 0.6s ease-out forwards; }
+      #splash.open { pointer-events: none; }
+      #splash.open .mark { animation: sp-out 0.3s ease-in forwards; }
+      #splash.open .iris { animation: sp-iris 0.65s 0.15s cubic-bezier(.7,0,.3,1) forwards; }
+      @keyframes sp-draw { to { stroke-dashoffset: 0; } }
+      @keyframes sp-pop { to { transform: scale(1); opacity: 1; } }
+      @keyframes sp-spin { to { transform: rotate(0) scale(1); opacity: 1; } }
+      @keyframes sp-up { to { opacity: 1; transform: none; } }
+      @keyframes sp-out { to { opacity: 0; transform: scale(0.92); } }
+      @keyframes sp-iris { to { width: 300vmax; height: 300vmax; } }
+      @media (prefers-reduced-motion: reduce) { #splash { display: none; } }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <div class="iris"></div>
+      <div class="mark">
+        <svg viewBox="-58.94 -58.94 117.87 117.87">
+          <defs>
+            <clipPath id="sp-band"><path clip-rule="evenodd" d="M54.73 0A54.73 54.73 0 1 0 -54.73 0A54.73 54.73 0 1 0 54.73 0ZM40.92 0A40.92 40.92 0 1 1 -40.92 0A40.92 40.92 0 1 1 40.92 0Z"/></clipPath>
+            <path id="sp-blade" d="M68.31 -38.94A64.83 64.83 0 0 1 -34.77 24.14"/>
+          </defs>
+          <g fill="none" stroke="currentColor">
+            <circle class="ring" r="56.33" stroke-width="4.20" pathLength="360" transform="rotate(-90)"/>
+            <circle class="inner" r="37.78" stroke-width="7.27"/>
+            <g clip-path="url(#sp-band)"><g class="blades" stroke-width="4.18">
+              <use href="#sp-blade"/><use href="#sp-blade" transform="rotate(45)"/>
+              <use href="#sp-blade" transform="rotate(90)"/><use href="#sp-blade" transform="rotate(135)"/>
+              <use href="#sp-blade" transform="rotate(180)"/><use href="#sp-blade" transform="rotate(225)"/>
+              <use href="#sp-blade" transform="rotate(270)"/><use href="#sp-blade" transform="rotate(315)"/>
+            </g></g>
+          </g>
+        </svg>
+        <div class="name">Photo Simulator</div>
+      </div>
+    </div>
+    <script>
+      // Plays once per browser session; click/tap or any key skips it.
+      (function () {
+        var el = document.getElementById("splash");
+        try {
+          if (sessionStorage.getItem("ps-splash") ||
+              matchMedia("(prefers-reduced-motion: reduce)").matches) { el.remove(); return; }
+          sessionStorage.setItem("ps-splash", "1");
+          if (localStorage.getItem("chakra-ui-color-mode") === "dark") el.classList.add("dark");
+        } catch (e) {}
+        var minDone = false, loaded = document.readyState === "complete", gone = false;
+        function open() {
+          if (gone) return; gone = true;
+          el.classList.add("open");
+          setTimeout(function () { el.remove(); }, 850);
+        }
+        function maybe() { if (minDone && loaded) open(); }
+        setTimeout(function () { minDone = true; maybe(); }, 1300);
+        addEventListener("load", function () { loaded = true; maybe(); });
+        setTimeout(open, 5000); // never block the app on a slow load
+        el.addEventListener("click", open);
+        addEventListener("keydown", open, { once: true });
+      })();
+    </script>
     <div id="root"></div>
     <script>try{var l=localStorage.getItem("dof-lang");if(l)document.documentElement.lang=l}catch(e){}</script>
     <script type="module" src="/src/main.tsx"></script>
