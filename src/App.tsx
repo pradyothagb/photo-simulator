@@ -45,6 +45,7 @@ import PhotographyGraphic, { SUBJECTS } from "./PhotographyGraphic";
 import MonitorView from "./MonitorView";
 import Joystick from "./Joystick";
 import FloatingPanel from "./FloatingPanel";
+import Logo from "./Logo";
 import {
   captureSvg,
   deletePhoto,
@@ -697,15 +698,22 @@ const cropFactor = isCustomSensor
         justify="flex-end"
         align="center"
         gap={2}
-        px={4}
+        px={{ base: 3, md: 4 }}
         py={2}
         borderBottom="1px"
         borderColor={borderColor}
       >
+        <Flex align="center" gap={2} mr="auto" minW={0}>
+          <Logo size={24} />
+          <Text as="h1" fontWeight="semibold" fontSize={{ base: "sm", sm: "md", md: "lg" }} whiteSpace="nowrap">
+            Photo Simulator
+          </Text>
+        </Flex>
         <Select
           aria-label={t.language}
           size="sm"
-          width="auto"
+          width={{ base: "96px", sm: "auto" }}
+          flexShrink={0}
           value={lang}
           onChange={(e) => setLang(e.target.value as Lang)}
           bg={nativeSelectStyles.bg}
