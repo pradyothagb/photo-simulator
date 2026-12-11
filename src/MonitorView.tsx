@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import cityImg from "./assets/city-sketch.jpg";
 import { Box, Flex, Text, useColorModeValue } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 import { SUBJECTS } from "./PhotographyGraphic";
@@ -18,7 +19,9 @@ const flashAnim = keyframes`
   0% { opacity: 0.95; }
   100% { opacity: 0; }
 `;
-const CITY_TREES = ["#4f7d45", "#5f8f50", "#456f3d"];
+// Size of the city sketch image; captureSvg inlines it for photos.
+const CITY_IMG_W = 612;
+const CITY_IMG_H = 459;
 const LIGHTS_HEIGHT = 90; // string lights ~2.3 m above the ground
 
 type Props = {
@@ -169,32 +172,19 @@ export default function MonitorView({
     lights.push({ x, y: groundY - LIGHTS_HEIGHT + sag, k });
   }
 
-  // City backdrop: a row of buildings ~20 m behind, a far skyline beyond.
-  const cityDist = d + 800;
-  const hash = (n: number) => {
-    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-    return x - Math.floor(x);
-  };
-  const buildings: { x: number; w: number; h: number; s: number; spire: boolean; k: number }[] = [];
-  const skyline: { x: number; w: number; h: number; k: number }[] = [];
+  // City backdrop: the sketch image as a flat skyline plate ~60 m behind the subject,
+  // its bottom edge on the ground. Copies alternate mirrored so the camera
+  // can pan without visible seams.
+  const cityDist = d + 2400;
+  const CITY_IN_PER_PX = 8; // image ≈ 125 m wide, tallest tower ≈ 85 m
+  const cityW = CITY_IMG_W * CITY_IN_PER_PX;
+  const cityH = CITY_IMG_H * CITY_IN_PER_PX;
+  const cityTiles: number[] = [];
   if (P.city) {
-    const SLOT = 560;
-    const half = halfWidthAt(cityDist) + SLOT;
-    for (let k = Math.floor((camX - half) / SLOT); k * SLOT <= camX + half && buildings.length < 40; k++) {
-      const w = 340 + hash(k) * 200;
-      buildings.push({
-        x: k * SLOT + (SLOT - w) / 2 + (hash(k + 7) - 0.5) * 60,
-        w,
-        h: 600 + hash(k + 3) * 1500 + (posMod(k, 5) === 2 ? 500 : 0),
-        s: posMod(Math.floor(hash(k + 11) * 3), 3),
-        spire: posMod(k, 5) === 2,
-        k,
-      });
-    }
-    const FAR = 900;
-    const farHalf = halfWidthAt(hillsDist) + FAR;
-    for (let k = Math.floor((camX - farHalf) / FAR); k * FAR <= camX + farHalf && skyline.length < 40; k++)
-      skyline.push({ x: k * FAR + hash(k + 5) * 200, w: 500 + hash(k + 9) * 500, h: 250 + hash(k + 13) * 650, k });
+    const half = halfWidthAt(cityDist) + cityW;
+    // tile k spans [(k - ½)·w, (k + ½)·w]; tile 0 (unmirrored) is centred on x = 0
+    for (let k = Math.floor((camX - half) / cityW); k * cityW <= camX + half && cityTiles.length < 12; k++)
+      cityTiles.push(k);
   }
 
   const subjectBlur = stdDev(d);
@@ -355,16 +345,6 @@ export default function MonitorView({
                 <feGaussianBlur stdDeviation={s as number} />
               </filter>
             ))}
-            {/* Window patterns for the city backdrop (world inches) */}
-            <pattern id="mon-win-0" patternUnits="userSpaceOnUse" width={64} height={72}>
-              <rect x={14} y={14} width={34} height={42} fill={P.leaves[0]} />
-            </pattern>
-            <pattern id="mon-win-1" patternUnits="userSpaceOnUse" width={56} height={400}>
-              <rect x={22} y={0} width={10} height={400} fill={P.leaves[1]} />
-            </pattern>
-            <pattern id="mon-win-2" patternUnits="userSpaceOnUse" width={96} height={96}>
-              <rect x={30} y={30} width={28} height={28} fill={P.leaves[0]} />
-            </pattern>
           </defs>
 
           <g clipPath="url(#mon-frame)">
@@ -376,39 +356,28 @@ export default function MonitorView({
               <rect x={0} y={0} width={VB_W} height={VB_H / 2} fill="url(#mon-cpl)" opacity={cpl * 0.55} style={{ mixBlendMode: "multiply" }} />
             )}
 
-            {/* City: far skyline, then the building row */}
+            {/* City: sketch image plate */}
             {P.city && (
-              <>
-                <g filter="url(#mon-b-hills)">
-                  <g transform={layer(hillsDist)} opacity={uv ? 0.92 : 0.8}>
-                    {skyline.map((b) => (
-                      <rect key={b.k} x={b.x} y={groundY - b.h} width={b.w} height={b.h} fill={P.hills} />
-                    ))}
-                  </g>
+              <g filter="url(#mon-b-city)">
+                <g transform={layer(cityDist)}>
+                  {cityTiles.map((k) => (
+                    <image
+                      key={k}
+                      href={cityImg}
+                      x={0}
+                      y={0}
+                      width={cityW}
+                      height={cityH}
+                      preserveAspectRatio="none"
+                      transform={
+                        posMod(k, 2)
+                          ? `translate(${(k + 0.5) * cityW} ${groundY - cityH}) scale(-1 1)`
+                          : `translate(${(k - 0.5) * cityW} ${groundY - cityH})`
+                      }
+                    />
+                  ))}
                 </g>
-                <g filter="url(#mon-b-city)">
-                  <g transform={layer(cityDist)}>
-                    {buildings.map((b) => (
-                      <g key={b.k}>
-                        {b.spire && (
-                          <path
-                            d={`M${b.x + b.w / 2 - 22} ${groundY - b.h} L${b.x + b.w / 2} ${groundY - b.h - 420} L${b.x + b.w / 2 + 22} ${groundY - b.h} Z`}
-                            fill={P.trees[1]}
-                            stroke={P.trunk}
-                            strokeWidth={0.6}
-                            vectorEffect="non-scaling-stroke"
-                          />
-                        )}
-                        {b.s === 2 && (
-                          <rect x={b.x + b.w * 0.25} y={groundY - b.h - 60} width={b.w * 0.3} height={60} fill={P.trees[2]} stroke={P.trunk} strokeWidth={0.6} vectorEffect="non-scaling-stroke" />
-                        )}
-                        <rect x={b.x} y={groundY - b.h} width={b.w} height={b.h} fill={P.trees[b.s]} stroke={P.trunk} strokeWidth={0.6} vectorEffect="non-scaling-stroke" />
-                        <rect x={b.x + 24} y={groundY - b.h + 40} width={b.w - 48} height={b.h - 120} fill={`url(#mon-win-${b.s})`} />
-                      </g>
-                    ))}
-                  </g>
-                </g>
-              </>
+              </g>
             )}
 
             {/* Distant hills */}
@@ -434,14 +403,14 @@ export default function MonitorView({
                         fill={P.trees[k]}
                       />
                     ))
-                  : trees
-                      .filter(({ x }) => !P.city || posMod(Math.round(x / 70), 3) === 0)
-                      .map(({ x, k: i }) => {
+                  : P.city
+                  ? null
+                  : trees.map(({ x, k: i }) => {
                       const h = 150 + ((i * 37) % 60);
                       return (
                         <g key={x} transform={`translate(${x} ${groundY})`}>
-                          <rect x={-5} y={-h * 0.45} width={10} height={h * 0.45} fill={P.city ? "#5b4632" : P.trunk} />
-                          <ellipse cx={0} cy={-h * 0.62} rx={38 + (i % 3) * 6} ry={h * 0.32} fill={P.city ? CITY_TREES[posMod(Math.round(x / 210), 3)] : P.trees[i % 3]} />
+                          <rect x={-5} y={-h * 0.45} width={10} height={h * 0.45} fill={P.trunk} />
+                          <ellipse cx={0} cy={-h * 0.62} rx={38 + (i % 3) * 6} ry={h * 0.32} fill={P.trees[i % 3]} />
                         </g>
                       );
                     })}
