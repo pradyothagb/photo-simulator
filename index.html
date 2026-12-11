@@ -36,7 +36,15 @@
       @keyframes sp-up { to { opacity: 1; transform: none; } }
       @keyframes sp-out { to { opacity: 0; transform: scale(0.92); } }
       @keyframes sp-iris { to { width: 300vmax; height: 300vmax; } }
-      @media (prefers-reduced-motion: reduce) { #splash { display: none; } }
+      /* Reduce motion: no spinning or iris, just the logo, then a soft fade. */
+      @media (prefers-reduced-motion: reduce) {
+        #splash .ring, #splash .inner, #splash .blades, #splash .name { animation: none;
+          opacity: 1; transform: none; stroke-dashoffset: 0; }
+        #splash { background: var(--bg); transition: opacity 0.4s ease; }
+        #splash .iris { display: none; }
+        #splash.open { opacity: 0; }
+        #splash.open .mark { animation: none; }
+      }
     </style>
   </head>
   <body>
@@ -63,13 +71,10 @@
       </div>
     </div>
     <script>
-      // Plays once per browser session; click/tap or any key skips it.
+      // Plays every time the site opens; click/tap or any key skips it.
       (function () {
         var el = document.getElementById("splash");
         try {
-          if (sessionStorage.getItem("ps-splash") ||
-              matchMedia("(prefers-reduced-motion: reduce)").matches) { el.remove(); return; }
-          sessionStorage.setItem("ps-splash", "1");
           if (localStorage.getItem("chakra-ui-color-mode") === "dark") el.classList.add("dark");
         } catch (e) {}
         var minDone = false, loaded = document.readyState === "complete", gone = false;
