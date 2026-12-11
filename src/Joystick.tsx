@@ -4,29 +4,31 @@ import { Box, useColorModeValue } from "@chakra-ui/react";
 type Props = {
   /**
    * Called every animation frame while the knob is deflected, with the
-   * deflection (-1..1 on each axis; +x right, +y up) and the elapsed seconds.
+   * deflection (-1..1; +x right) and the elapsed seconds.
    */
-  onMove: (x: number, y: number, dt: number) => void;
+  onMove: (x: number, dt: number) => void;
   size?: number;
   label: string;
 };
 
-// Virtual joystick: drag the knob away from the centre and hold it there to
-// keep moving; let go and it springs back. Arrow keys nudge in steps.
+// Left/right joystick: drag the knob along the track and hold it there to
+// keep moving; let go and it springs back. Left/right arrow keys nudge.
 export default function Joystick({ onMove, size = 112, label }: Props) {
   const baseRef = useRef<HTMLDivElement>(null);
-  const [knob, setKnob] = useState({ x: 0, y: 0 }); // -1..1, +y down (screen)
+  const [knob, setKnob] = useState(0); // -1..1
   const knobRef = useRef(knob);
   knobRef.current = knob;
   const onMoveRef = useRef(onMove);
   onMoveRef.current = onMove;
   const activeRef = useRef(false);
 
-  const knobSize = size * 0.42;
-  const travel = (size - knobSize) / 2;
+  const width = size * 1.5;
+  const height = size * 0.5;
+  const knobSize = height - 10;
+  const travel = (width - knobSize) / 2 - 5;
 
   // Animation loop: runs only while the knob is off-centre.
-  const deflected = knob.x !== 0 || knob.y !== 0;
+  const deflected = knob !== 0;
   useEffect(() => {
     if (!deflected) return;
     let raf = 0;
@@ -34,8 +36,7 @@ export default function Joystick({ onMove, size = 112, label }: Props) {
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      const k = knobRef.current;
-      onMoveRef.current(k.x, -k.y, dt);
+      onMoveRef.current(knobRef.current, dt);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -45,18 +46,9 @@ export default function Joystick({ onMove, size = 112, label }: Props) {
   function update(evt: React.PointerEvent) {
     const rect = baseRef.current!.getBoundingClientRect();
     let x = (evt.clientX - (rect.left + rect.width / 2)) / travel;
-    let y = (evt.clientY - (rect.top + rect.height / 2)) / travel;
-    const len = Math.hypot(x, y);
-    if (len > 1) {
-      x /= len;
-      y /= len;
-    }
-    // small dead zone so a tap doesn't drift
-    if (len < 0.08) {
-      x = 0;
-      y = 0;
-    }
-    setKnob({ x, y });
+    x = Math.max(-1, Math.min(1, x));
+    if (Math.abs(x) < 0.08) x = 0; // small dead zone so a tap doesn't drift
+    setKnob(x);
   }
 
   function onPointerDown(evt: React.PointerEvent<HTMLDivElement>) {
@@ -70,21 +62,14 @@ export default function Joystick({ onMove, size = 112, label }: Props) {
   function release(evt: React.PointerEvent<HTMLDivElement>) {
     activeRef.current = false;
     baseRef.current?.releasePointerCapture?.(evt.pointerId);
-    setKnob({ x: 0, y: 0 });
+    setKnob(0);
   }
 
   function onKeyDown(evt: React.KeyboardEvent) {
-    const step = 0.25; // a quarter-second push at full deflection
-    const dirs: Record<string, [number, number]> = {
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
-      ArrowUp: [0, 1],
-      ArrowDown: [0, -1],
-    };
-    const d = dirs[evt.key];
+    const d = evt.key === "ArrowLeft" ? -1 : evt.key === "ArrowRight" ? 1 : 0;
     if (!d) return;
     evt.preventDefault();
-    onMove(d[0], d[1], step);
+    onMove(d, 0.25); // a quarter-second push at full deflection
   }
 
   const baseBg = useColorModeValue("gray.100", "gray.700");
@@ -104,8 +89,8 @@ export default function Joystick({ onMove, size = 112, label }: Props) {
       onPointerCancel={release}
       onKeyDown={onKeyDown}
       position="relative"
-      w={`${size}px`}
-      h={`${size}px`}
+      w={`${width}px`}
+      h={`${height}px`}
       flexShrink={0}
       rounded="full"
       bg={baseBg}
@@ -113,19 +98,18 @@ export default function Joystick({ onMove, size = 112, label }: Props) {
       borderColor={baseBorder}
       cursor="grab"
       userSelect="none"
-      style={{ touchAction: "none" }}
+      style={{ touchAction: "pan-y" }}
       _focusVisible={{ outline: "2px solid", outlineColor: knobBg, outlineOffset: "2px" }}
     >
-      {/* direction ticks */}
+      {/* left / right arrows */}
       {[
-        { top: "6px", left: "50%", transform: "translateX(-50%) rotate(0deg)" },
-        { bottom: "6px", left: "50%", transform: "translateX(-50%) rotate(180deg)" },
-        { left: "6px", top: "50%", transform: "translateY(-50%) rotate(-90deg)" },
-        { right: "6px", top: "50%", transform: "translateY(-50%) rotate(90deg)" },
+        { left: "7px", transform: "translateY(-50%) rotate(-90deg)" },
+        { right: "7px", transform: "translateY(-50%) rotate(90deg)" },
       ].map((pos, i) => (
         <Box
           key={i}
           position="absolute"
+          top="50%"
           w={0}
           h={0}
           borderLeft="5px solid transparent"
@@ -145,7 +129,7 @@ export default function Joystick({ onMove, size = 112, label }: Props) {
         bg={knobBg}
         shadow="md"
         style={{
-          transform: `translate(calc(-50% + ${knob.x * travel}px), calc(-50% + ${knob.y * travel}px))`,
+          transform: `translate(calc(-50% + ${knob * travel}px), -50%)`,
           transition: activeRef.current ? "none" : "transform 120ms ease-out",
         }}
       />
