@@ -36,7 +36,35 @@ export function SceneThumb({ palette: P }: { palette: ScenePalette }) {
       </defs>
       <rect width={W} height={horizon + 1} fill={`url(#s${id})`} />
       <rect y={horizon} width={W} height={H - horizon} fill={`url(#g${id})`} />
-      {P.indoor ? (
+      {P.city ? (
+        <>
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <rect key={`f${i}`} x={i * 28 - 6} y={horizon - 30 - ((i * 7) % 12)} width={22} height={30 + ((i * 7) % 12)} fill={P.hills} opacity={0.8} />
+          ))}
+          {[
+            [2, 26, 34],
+            [30, 20, 52],
+            [52, 24, 30],
+            [80, 22, 42],
+            [104, 26, 24],
+            [128, 22, 38],
+          ].map(([x, w, h], i) => (
+            <g key={x} stroke={P.trunk} strokeWidth={0.6}>
+              {i === 1 && <path d={`M${x + w / 2 - 2} ${horizon - h} L${x + w / 2} ${horizon - h - 14} L${x + w / 2 + 2} ${horizon - h} Z`} fill={P.trees[1]} />}
+              <rect x={x} y={horizon - h} width={w} height={h} fill={P.trees[i % 3]} />
+              {Array.from({ length: Math.floor((h - 6) / 6) }, (_, r) => (
+                <line key={r} x1={x + 4} x2={x + w - 4} y1={horizon - h + 5 + r * 6} y2={horizon - h + 5 + r * 6} stroke={P.leaves[0]} strokeWidth={1.2} strokeDasharray="2 2" />
+              ))}
+            </g>
+          ))}
+          {[20, 70, 120].map((x) => (
+            <g key={x}>
+              <rect x={x - 1} y={horizon - 8} width={2} height={8} fill="#5b4632" />
+              <circle cx={x} cy={horizon - 11} r={6} fill="#5f8f50" />
+            </g>
+          ))}
+        </>
+      ) : P.indoor ? (
         [0, 1, 2, 3, 4, 5].map((i) => (
           <rect key={i} x={i * 27 - 4} y={8} width={14} height={horizon - 8} fill={P.trees[i % 3]} />
         ))

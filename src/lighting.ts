@@ -12,6 +12,9 @@ export type ScenePalette = {
   leaves: [string, string];
   lights: string[]; // bokeh colours
   lightsOpacity: number; // how visible the string lights are in this scene
+  // City backdrop: buildings replace the hills; trees = building fills,
+  // trunk = outlines, leaves = window colours.
+  city?: boolean;
 };
 
 export type LightScene = {
@@ -123,6 +126,23 @@ export const SCENES: LightScene[] = [
       trunk: "#120e0a",
       leaves: ["#0f1a12", "#142217"],
       lightsOpacity: 1,
+    }),
+  },
+  {
+    id: "city",
+    ev: 14,
+    kelvin: 5600,
+    palette: outdoor({
+      city: true,
+      skyTop: "#b9cde0",
+      skyBottom: "#eef1f3",
+      groundTop: "#b3b0a8",
+      groundBottom: "#7f7c76",
+      hills: "#aab5c0",
+      trees: ["#f2f0eb", "#e4e1da", "#d6d2c9"],
+      trunk: "#3b3b3e",
+      leaves: ["#5a6470", "#7d8894"],
+      lightsOpacity: 0.3,
     }),
   },
   {

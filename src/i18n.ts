@@ -205,7 +205,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "LUT-Vorschau (Rec.709)",
     logTip: "Log: ab ISO {x} · ca. +1 Blende heller belichten (ETTR)",
     logGeneric: "Log (flach)",
-    scenes: {summer: "Sommer – Mittagssonne", spring: "Frühling", autumn: "Herbst", winter: "Winter – Schnee", overcast: "Bewölkt", golden: "Goldene Stunde", blue: "Blaue Stunde", night: "Nacht – Lichterkette", hall: "Hochzeitssaal", disco: "Saal – Party/Disco-Licht"},
+    scenes: {summer: "Sommer – Mittagssonne", spring: "Frühling", autumn: "Herbst", winter: "Winter – Schnee", overcast: "Bewölkt", golden: "Goldene Stunde", blue: "Blaue Stunde", night: "Nacht – Lichterkette", hall: "Hochzeitssaal", disco: "Saal – Party/Disco-Licht", city: "Stadt"},
     wbModes: {auto: "Automatisch (AWB)", daylight: "Tageslicht", cloudy: "Bewölkt", tungsten: "Kunstlicht", kelvin: "Kelvin (manuell)"},
     categories: {
       macro: "Makro / Produkt",
@@ -322,7 +322,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "Pregled s LUT-om (Rec.709)",
     logTip: "Log: od ISO {x} · eksponiraj oko +1 stopu svjetlije (ETTR)",
     logGeneric: "Log (ravno)",
-    scenes: {summer: "Ljeto – podnevno sunce", spring: "Proljeće", autumn: "Jesen", winter: "Zima – snijeg", overcast: "Oblačno", golden: "Zlatni sat", blue: "Plavi sat", night: "Noć – lampice", hall: "Svadbena sala", disco: "Sala – žurka/disko svjetla"},
+    scenes: {summer: "Ljeto – podnevno sunce", spring: "Proljeće", autumn: "Jesen", winter: "Zima – snijeg", overcast: "Oblačno", golden: "Zlatni sat", blue: "Plavi sat", night: "Noć – lampice", hall: "Svadbena sala", disco: "Sala – žurka/disko svjetla", city: "Grad"},
     wbModes: {auto: "Automatski (AWB)", daylight: "Dnevno svjetlo", cloudy: "Oblačno", tungsten: "Vještačko svjetlo", kelvin: "Kelvin (ručno)"},
     categories: {
       macro: "Makro / Proizvod",
@@ -439,7 +439,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "Pregled sa LUT-om (Rec.709)",
     logTip: "Log: od ISO {x} · eksponiraj oko +1 stopu svetlije (ETTR)",
     logGeneric: "Log (ravno)",
-    scenes: {summer: "Leto – podnevno sunce", spring: "Proleće", autumn: "Jesen", winter: "Zima – sneg", overcast: "Oblačno", golden: "Zlatni sat", blue: "Plavi sat", night: "Noć – lampice", hall: "Svadbena sala", disco: "Sala – žurka/disko svetla"},
+    scenes: {summer: "Leto – podnevno sunce", spring: "Proleće", autumn: "Jesen", winter: "Zima – sneg", overcast: "Oblačno", golden: "Zlatni sat", blue: "Plavi sat", night: "Noć – lampice", hall: "Svadbena sala", disco: "Sala – žurka/disko svetla", city: "Grad"},
     wbModes: {auto: "Automatski (AWB)", daylight: "Dnevno svetlo", cloudy: "Oblačno", tungsten: "Veštačko svetlo", kelvin: "Kelvin (ručno)"},
     categories: {
       macro: "Makro / Proizvod",
@@ -556,7 +556,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "Parapamje me LUT (Rec.709)",
     logTip: "Log: nga ISO {x} · ekspozo rreth +1 ndalesë më ndriçuar (ETTR)",
     logGeneric: "Log (i sheshtë)",
-    scenes: {summer: "Verë – dielli i mesditës", spring: "Pranverë", autumn: "Vjeshtë", winter: "Dimër – borë", overcast: "Me re", golden: "Ora e artë", blue: "Ora blu", night: "Natë – drita zbukuruese", hall: "Sallë dasme", disco: "Sallë – festë/drita disko"},
+    scenes: {summer: "Verë – dielli i mesditës", spring: "Pranverë", autumn: "Vjeshtë", winter: "Dimër – borë", overcast: "Me re", golden: "Ora e artë", blue: "Ora blu", night: "Natë – drita zbukuruese", hall: "Sallë dasme", disco: "Sallë – festë/drita disko", city: "Qytet"},
     wbModes: {auto: "Automatik (AWB)", daylight: "Drita e ditës", cloudy: "Me re", tungsten: "Dritë artificiale", kelvin: "Kelvin (manual)"},
     categories: {
       macro: "Makro / Produkt",
@@ -673,7 +673,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "LUT preview (Rec.709)",
     logTip: "Log: from ISO {x} · expose about +1 stop brighter (ETTR)",
     logGeneric: "Log (flat)",
-    scenes: {summer: "Summer – midday sun", spring: "Spring", autumn: "Autumn", winter: "Winter – snow", overcast: "Overcast", golden: "Golden hour", blue: "Blue hour", night: "Night – string lights", hall: "Wedding hall", disco: "Hall – party/disco lights"},
+    scenes: {summer: "Summer – midday sun", spring: "Spring", autumn: "Autumn", winter: "Winter – snow", overcast: "Overcast", golden: "Golden hour", blue: "Blue hour", night: "Night – string lights", hall: "Wedding hall", disco: "Hall – party/disco lights", city: "City"},
     wbModes: {auto: "Auto (AWB)", daylight: "Daylight", cloudy: "Cloudy", tungsten: "Tungsten", kelvin: "Kelvin (manual)"},
     categories: {
       macro: "Macro / Product",
@@ -775,7 +775,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "LUT önizleme (Rec.709)",
     logTip: "Log: ISO {x} ve üzeri · yaklaşık +1 stop parlak pozla (ETTR)",
     logGeneric: "Log (düz)",
-    scenes: {summer: "Yaz – öğle güneşi", spring: "İlkbahar", autumn: "Sonbahar", winter: "Kış – kar", overcast: "Bulutlu", golden: "Altın saat", blue: "Mavi saat", night: "Gece – ışık zinciri", hall: "Düğün salonu", disco: "Salon – parti/disko ışıkları"},
+    scenes: {summer: "Yaz – öğle güneşi", spring: "İlkbahar", autumn: "Sonbahar", winter: "Kış – kar", overcast: "Bulutlu", golden: "Altın saat", blue: "Mavi saat", night: "Gece – ışık zinciri", hall: "Düğün salonu", disco: "Salon – parti/disko ışıkları", city: "Şehir"},
     wbModes: {auto: "Otomatik (AWB)", daylight: "Gün ışığı", cloudy: "Bulutlu", tungsten: "Tungsten", kelvin: "Kelvin (manuel)"},
     categories: {
       macro: "Makro / Ürün",
@@ -892,7 +892,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "Vista previa LUT (Rec.709)",
     logTip: "Log: desde ISO {x} · expón aprox. +1 paso más claro (ETTR)",
     logGeneric: "Log (plano)",
-    scenes: {summer: "Verano – sol de mediodía", spring: "Primavera", autumn: "Otoño", winter: "Invierno – nieve", overcast: "Nublado", golden: "Hora dorada", blue: "Hora azul", night: "Noche – guirnalda de luces", hall: "Salón de bodas", disco: "Salón – fiesta/luces disco"},
+    scenes: {summer: "Verano – sol de mediodía", spring: "Primavera", autumn: "Otoño", winter: "Invierno – nieve", overcast: "Nublado", golden: "Hora dorada", blue: "Hora azul", night: "Noche – guirnalda de luces", hall: "Salón de bodas", disco: "Salón – fiesta/luces disco", city: "Ciudad"},
     wbModes: {auto: "Automático (AWB)", daylight: "Luz de día", cloudy: "Nublado", tungsten: "Tungsteno", kelvin: "Kelvin (manual)"},
     categories: {
       macro: "Macro / Producto",
@@ -1009,7 +1009,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "Aperçu LUT (Rec.709)",
     logTip: "Log : dès ISO {x} · exposer env. +1 IL plus clair (ETTR)",
     logGeneric: "Log (plat)",
-    scenes: {summer: "Été – soleil de midi", spring: "Printemps", autumn: "Automne", winter: "Hiver – neige", overcast: "Couvert", golden: "Heure dorée", blue: "Heure bleue", night: "Nuit – guirlande lumineuse", hall: "Salle de mariage", disco: "Salle – fête/lumières disco"},
+    scenes: {summer: "Été – soleil de midi", spring: "Printemps", autumn: "Automne", winter: "Hiver – neige", overcast: "Couvert", golden: "Heure dorée", blue: "Heure bleue", night: "Nuit – guirlande lumineuse", hall: "Salle de mariage", disco: "Salle – fête/lumières disco", city: "Ville"},
     wbModes: {auto: "Auto (AWB)", daylight: "Lumière du jour", cloudy: "Nuageux", tungsten: "Tungstène", kelvin: "Kelvin (manuel)"},
     categories: {
       macro: "Macro / Produit",
@@ -1126,7 +1126,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "Предпросмотр LUT (Rec.709)",
     logTip: "Log: от ISO {x} · экспонируйте примерно на +1 ступень светлее (ETTR)",
     logGeneric: "Log (плоский)",
-    scenes: {summer: "Лето – полуденное солнце", spring: "Весна", autumn: "Осень", winter: "Зима – снег", overcast: "Пасмурно", golden: "Золотой час", blue: "Синий час", night: "Ночь – гирлянда", hall: "Свадебный зал", disco: "Зал – вечеринка/диско-свет"},
+    scenes: {summer: "Лето – полуденное солнце", spring: "Весна", autumn: "Осень", winter: "Зима – снег", overcast: "Пасмурно", golden: "Золотой час", blue: "Синий час", night: "Ночь – гирлянда", hall: "Свадебный зал", disco: "Зал – вечеринка/диско-свет", city: "Город"},
     wbModes: {auto: "Авто (AWB)", daylight: "Дневной свет", cloudy: "Облачно", tungsten: "Лампы накаливания", kelvin: "Кельвин (вручную)"},
     categories: {
       macro: "Макро / Предметная",
@@ -1243,7 +1243,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "LUTプレビュー（Rec.709）",
     logTip: "Log：ISO {x}から · 約+1段明るめに露出（ETTR）",
     logGeneric: "Log（フラット）",
-    scenes: {summer: "夏 – 真昼の太陽", spring: "春", autumn: "秋", winter: "冬 – 雪", overcast: "曇り", golden: "ゴールデンアワー", blue: "ブルーアワー", night: "夜 – イルミネーション", hall: "結婚式場", disco: "ホール – パーティー/ディスコ照明"},
+    scenes: {summer: "夏 – 真昼の太陽", spring: "春", autumn: "秋", winter: "冬 – 雪", overcast: "曇り", golden: "ゴールデンアワー", blue: "ブルーアワー", night: "夜 – イルミネーション", hall: "結婚式場", disco: "ホール – パーティー/ディスコ照明", city: "都市"},
     wbModes: {auto: "オート（AWB）", daylight: "太陽光", cloudy: "曇天", tungsten: "電球", kelvin: "色温度（手動）"},
     categories: {
       macro: "マクロ / 商品",
@@ -1359,7 +1359,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "LUT 预览（Rec.709）",
     logTip: "Log：ISO {x} 起 · 建议约 +1 档过曝（ETTR）",
     logGeneric: "Log（平坦）",
-    scenes: {summer: "夏季 – 正午阳光", spring: "春季", autumn: "秋季", winter: "冬季 – 雪景", overcast: "阴天", golden: "黄金时刻", blue: "蓝调时刻", night: "夜晚 – 灯串", hall: "婚礼大厅", disco: "大厅 – 派对/迪斯科灯光"},
+    scenes: {summer: "夏季 – 正午阳光", spring: "春季", autumn: "秋季", winter: "冬季 – 雪景", overcast: "阴天", golden: "黄金时刻", blue: "蓝调时刻", night: "夜晚 – 灯串", hall: "婚礼大厅", disco: "大厅 – 派对/迪斯科灯光", city: "城市"},
     wbModes: {auto: "自动（AWB）", daylight: "日光", cloudy: "阴天", tungsten: "白炽灯", kelvin: "色温（手动）"},
     categories: {
       macro: "微距 / 产品",
@@ -1476,7 +1476,7 @@ export const DICT: Record<Lang, Dict> = {
     lutPreview: "LUT 미리보기 (Rec.709)",
     logTip: "Log: ISO {x}부터 · 약 +1스톱 밝게 노출 (ETTR)",
     logGeneric: "Log (플랫)",
-    scenes: {summer: "여름 – 한낮의 태양", spring: "봄", autumn: "가을", winter: "겨울 – 눈", overcast: "흐림", golden: "골든 아워", blue: "블루 아워", night: "밤 – 전구 장식", hall: "웨딩홀", disco: "홀 – 파티/디스코 조명"},
+    scenes: {summer: "여름 – 한낮의 태양", spring: "봄", autumn: "가을", winter: "겨울 – 눈", overcast: "흐림", golden: "골든 아워", blue: "블루 아워", night: "밤 – 전구 장식", hall: "웨딩홀", disco: "홀 – 파티/디스코 조명", city: "도시"},
     wbModes: {auto: "자동 (AWB)", daylight: "주광", cloudy: "흐림", tungsten: "텅스텐", kelvin: "켈빈 (수동)"},
     categories: {
       macro: "접사 / 제품",
