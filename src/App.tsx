@@ -46,6 +46,7 @@ import MonitorView from "./MonitorView";
 import Joystick from "./Joystick";
 import FloatingPanel from "./FloatingPanel";
 import Logo from "./Logo";
+import { BackdropButton, BackdropGallery } from "./Backdrops";
 import {
   captureSvg,
   deletePhoto,
@@ -268,6 +269,7 @@ function App() {
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [backdropsOpen, setBackdropsOpen] = useState(false);
   // Floating (picture-in-picture) preview: on by default so the preview is
   // always in view; docking is remembered between visits.
   const [floating, setFloatingState] = useState(() => {
@@ -687,6 +689,14 @@ const cropFactor = isCustomSensor
               onOpenGallery={() => setGalleryOpen(true)}
               labels={photoLabels}
               compact={compact}
+              besideGallery={(size) => (
+                <BackdropButton
+                  scene={scene}
+                  label={t.backdrops}
+                  size={size}
+                  onClick={() => setBackdropsOpen(true)}
+                />
+              )}
             />
     </>
   );
@@ -1285,6 +1295,15 @@ const cropFactor = isCustomSensor
           </Wrap>
         </Box>
 
+        <BackdropGallery
+          isOpen={backdropsOpen}
+          onClose={() => setBackdropsOpen(false)}
+          scenes={SCENES}
+          current={sceneId}
+          onPick={selectScene}
+          names={t.scenes}
+          labels={{ title: t.backdrops, close: t.close }}
+        />
         <PhotoGallery
           isOpen={galleryOpen}
           onClose={() => setGalleryOpen(false)}

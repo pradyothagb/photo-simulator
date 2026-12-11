@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Box,
   Button,
@@ -67,6 +67,7 @@ export function ShutterBar({
   onOpenGallery,
   labels,
   compact = false,
+  besideGallery,
 }: {
   latest?: PhotoItem;
   count: number;
@@ -77,6 +78,8 @@ export function ShutterBar({
   onOpenGallery: () => void;
   labels: PhotoLabels;
   compact?: boolean;
+  /** Extra button shown right after the gallery button (e.g. backdrops). */
+  besideGallery?: (size: string) => ReactNode;
 }) {
   const side = compact ? "40px" : "52px";
   const shutterSize = compact ? "52px" : "68px";
@@ -84,7 +87,15 @@ export function ShutterBar({
   const thumbBorder = useColorModeValue("gray.300", "gray.600");
   const muted = useColorModeValue("gray.500", "gray.400");
   return (
-    <Flex mt={compact ? 2 : 3} align="center" justify="space-between" px={compact ? 1 : 2}>
+    <Box
+      mt={compact ? 2 : 3}
+      px={compact ? 1 : 2}
+      display="grid"
+      gridTemplateColumns="1fr auto 1fr"
+      alignItems="center"
+      gap={2}
+    >
+      <Flex gap={compact ? 1.5 : 2} align="center">
       <Tooltip label={labels.gallery}>
         <Box
           as="button"
@@ -145,6 +156,8 @@ export function ShutterBar({
           )}
         </Box>
       </Tooltip>
+      {besideGallery?.(side)}
+      </Flex>
 
       <Box
         as="button"
@@ -169,6 +182,7 @@ export function ShutterBar({
         <Box as="span" display="block" w="100%" h="100%" rounded="full" bg={ring} />
       </Box>
 
+      <Flex justify="flex-end">
       <Tooltip label={labels.shutterSound}>
         <IconButton
           aria-label={labels.shutterSound}
@@ -182,7 +196,8 @@ export function ShutterBar({
           onClick={onToggleSound}
         />
       </Tooltip>
-    </Flex>
+      </Flex>
+    </Box>
   );
 }
 

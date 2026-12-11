@@ -104,6 +104,7 @@ type Dict = {
   logTip: string;
   logGeneric: string;
   scenes: Record<string, string>;
+  backdrops: string;
   wbModes: Record<string, string>;
   categories: Record<string, string>;
   sensors: Record<string, string>;
@@ -133,6 +134,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "links",
     right: "rechts",
     photos: "Fotos",
+    backdrops: "Hintergründe",
     gallery: "Galerie",
     floatPreview: "Vorschau schweben lassen",
     dockPreview: "Vorschau andocken",
@@ -250,6 +252,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "lijevo",
     right: "desno",
     photos: "Fotografije",
+    backdrops: "Pozadine",
     gallery: "Galerija",
     floatPreview: "Plutajući prikaz",
     dockPreview: "Vrati prikaz",
@@ -366,6 +369,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "levo",
     right: "desno",
     photos: "Fotografije",
+    backdrops: "Pozadine",
     gallery: "Galerija",
     floatPreview: "Plutajući prikaz",
     dockPreview: "Vrati prikaz",
@@ -482,6 +486,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "majtas",
     right: "djathtas",
     photos: "Fotot",
+    backdrops: "Sfondet",
     gallery: "Galeria",
     floatPreview: "Pamje lundruese",
     dockPreview: "Ktheje pamjen",
@@ -598,6 +603,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "left",
     right: "right",
     photos: "Photos",
+    backdrops: "Backdrops",
     gallery: "Gallery",
     floatPreview: "Float preview",
     dockPreview: "Dock preview",
@@ -699,6 +705,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "sol",
     right: "sağ",
     photos: "Fotoğraflar",
+    backdrops: "Arka planlar",
     gallery: "Galeri",
     floatPreview: "Önizlemeyi yüzdür",
     dockPreview: "Önizlemeyi sabitle",
@@ -815,6 +822,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "izquierda",
     right: "derecha",
     photos: "Fotos",
+    backdrops: "Fondos",
     gallery: "Galería",
     floatPreview: "Vista flotante",
     dockPreview: "Acoplar vista",
@@ -931,6 +939,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "gauche",
     right: "droite",
     photos: "Photos",
+    backdrops: "Arrière-plans",
     gallery: "Galerie",
     floatPreview: "Aperçu flottant",
     dockPreview: "Ancrer l'aperçu",
@@ -1047,6 +1056,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "влево",
     right: "вправо",
     photos: "Фото",
+    backdrops: "Фоны",
     gallery: "Галерея",
     floatPreview: "Плавающий просмотр",
     dockPreview: "Закрепить просмотр",
@@ -1163,6 +1173,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "左",
     right: "右",
     photos: "写真",
+    backdrops: "背景",
     gallery: "ギャラリー",
     floatPreview: "プレビューをフロート表示",
     dockPreview: "プレビューを戻す",
@@ -1278,6 +1289,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "左",
     right: "右",
     photos: "照片",
+    backdrops: "背景",
     gallery: "相册",
     floatPreview: "浮动预览",
     dockPreview: "停靠预览",
@@ -1394,6 +1406,7 @@ export const DICT: Record<Lang, Dict> = {
     left: "왼쪽",
     right: "오른쪽",
     photos: "사진",
+    backdrops: "배경",
     gallery: "갤러리",
     floatPreview: "미리보기 띄우기",
     dockPreview: "미리보기 고정",
