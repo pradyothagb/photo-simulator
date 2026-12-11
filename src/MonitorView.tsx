@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import cityImg from "./assets/city-sketch.jpg";
 import { Box, Flex, Text, useColorModeValue } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 import { SUBJECTS } from "./PhotographyGraphic";
@@ -18,6 +19,9 @@ const flashAnim = keyframes`
   0% { opacity: 0.95; }
   100% { opacity: 0; }
 `;
+// Size of the city sketch image; captureSvg inlines it for photos.
+const CITY_IMG_W = 612;
+const CITY_IMG_H = 459;
 const LIGHTS_HEIGHT = 90; // string lights ~2.3 m above the ground
 
 type Props = {
@@ -168,6 +172,21 @@ export default function MonitorView({
     lights.push({ x, y: groundY - LIGHTS_HEIGHT + sag, k });
   }
 
+  // City backdrop: the sketch image as a flat skyline plate ~60 m behind the subject,
+  // its bottom edge on the ground. Copies alternate mirrored so the camera
+  // can pan without visible seams.
+  const cityDist = d + 2400;
+  const CITY_IN_PER_PX = 8; // image ≈ 125 m wide, tallest tower ≈ 85 m
+  const cityW = CITY_IMG_W * CITY_IN_PER_PX;
+  const cityH = CITY_IMG_H * CITY_IN_PER_PX;
+  const cityTiles: number[] = [];
+  if (P.city) {
+    const half = halfWidthAt(cityDist) + cityW;
+    // tile k spans [(k - ½)·w, (k + ½)·w]; tile 0 (unmirrored) is centred on x = 0
+    for (let k = Math.floor((camX - half) / cityW); k * cityW <= camX + half && cityTiles.length < 12; k++)
+      cityTiles.push(k);
+  }
+
   const subjectBlur = stdDev(d);
   const focusBox = {
     x: VB_W / 2 - (camX + bbox.w / 2) * scaleAt(d) - 4,
@@ -310,6 +329,7 @@ export default function MonitorView({
             {[
               ["mon-b-hills", stdDev(hillsDist)],
               ["mon-b-trees", stdDev(treesDist)],
+              ["mon-b-city", stdDev(cityDist)],
               ["mon-b-subj", subjectBlur],
               ["mon-b-branch", stdDev(branchDist)],
             ].map(([id, s]) => (
@@ -336,8 +356,32 @@ export default function MonitorView({
               <rect x={0} y={0} width={VB_W} height={VB_H / 2} fill="url(#mon-cpl)" opacity={cpl * 0.55} style={{ mixBlendMode: "multiply" }} />
             )}
 
+            {/* City: sketch image plate */}
+            {P.city && (
+              <g filter="url(#mon-b-city)">
+                <g transform={layer(cityDist)}>
+                  {cityTiles.map((k) => (
+                    <image
+                      key={k}
+                      href={cityImg}
+                      x={0}
+                      y={0}
+                      width={cityW}
+                      height={cityH}
+                      preserveAspectRatio="none"
+                      transform={
+                        posMod(k, 2)
+                          ? `translate(${(k + 0.5) * cityW} ${groundY - cityH}) scale(-1 1)`
+                          : `translate(${(k - 0.5) * cityW} ${groundY - cityH})`
+                      }
+                    />
+                  ))}
+                </g>
+              </g>
+            )}
+
             {/* Distant hills */}
-            {!P.indoor && <g filter="url(#mon-b-hills)">
+            {!P.indoor && !P.city && <g filter="url(#mon-b-hills)">
               <path
                 d={`M0 ${VB_H / 2 + 1} L0 ${VB_H / 2 - 14} Q60 ${VB_H / 2 - 30} 120 ${VB_H / 2 - 16} T240 ${VB_H / 2 - 20} T300 ${VB_H / 2 - 12} L300 ${VB_H / 2 + 1} Z`}
                 fill={P.hills}
@@ -359,6 +403,8 @@ export default function MonitorView({
                         fill={P.trees[k]}
                       />
                     ))
+                  : P.city
+                  ? null
                   : trees.map(({ x, k: i }) => {
                       const h = 150 + ((i * 37) % 60);
                       return (

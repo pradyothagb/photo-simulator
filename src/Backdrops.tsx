@@ -14,6 +14,7 @@ import {
 } from "@chakra-ui/react";
 import { FiCheck, FiLayers, FiX } from "react-icons/fi";
 import type { LightScene, ScenePalette } from "./lighting";
+import cityImg from "./assets/city-sketch.jpg";
 
 /** Small drawing of a backdrop: sky, hills, trees (or hall drapes), lights, ground. */
 export function SceneThumb({ palette: P }: { palette: ScenePalette }) {
@@ -36,7 +37,9 @@ export function SceneThumb({ palette: P }: { palette: ScenePalette }) {
       </defs>
       <rect width={W} height={horizon + 1} fill={`url(#s${id})`} />
       <rect y={horizon} width={W} height={H - horizon} fill={`url(#g${id})`} />
-      {P.indoor ? (
+      {P.city ? (
+        <image href={cityImg} x={0} y={0} width={W} height={H} preserveAspectRatio="xMidYMax slice" />
+      ) : P.indoor ? (
         [0, 1, 2, 3, 4, 5].map((i) => (
           <rect key={i} x={i * 27 - 4} y={8} width={14} height={horizon - 8} fill={P.trees[i % 3]} />
         ))
@@ -55,7 +58,7 @@ export function SceneThumb({ palette: P }: { palette: ScenePalette }) {
           ))}
         </>
       )}
-      {P.lightsOpacity >= 0.5 &&
+      {!P.city && P.lightsOpacity >= 0.5 &&
         lightXs.map((x, i) => (
           <circle
             key={x}

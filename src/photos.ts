@@ -16,6 +16,41 @@ export type Photo = {
   meta: PhotoMeta;
 };
 
+// An SVG drawn as an <img> can't load external files, so <image> elements
+// (e.g. the city backdrop) are swapped for data URLs before capture.
+const dataUrlCache = new Map<string, Promise<string>>();
+function toDataUrl(src: string): Promise<string> {
+  let p = dataUrlCache.get(src);
+  if (!p) {
+    p = fetch(src)
+      .then((r) => r.blob())
+      .then(
+        (b) =>
+          new Promise<string>((resolve, reject) => {
+            const fr = new FileReader();
+            fr.onload = () => resolve(fr.result as string);
+            fr.onerror = () => reject(fr.error);
+            fr.readAsDataURL(b);
+          })
+      );
+    dataUrlCache.set(src, p);
+  }
+  return p;
+}
+async function inlineImages(root: SVGElement) {
+  await Promise.all(
+    Array.from(root.querySelectorAll("image")).map(async (el) => {
+      const src = el.getAttribute("href") ?? el.getAttribute("xlink:href");
+      if (!src || src.startsWith("data:")) return;
+      try {
+        el.setAttribute("href", await toDataUrl(src));
+      } catch {
+        /* leave it; the photo just won't show this image */
+      }
+    })
+  );
+}
+
 /**
  * Render the monitor SVG to a JPEG, without the on-screen overlays
  * (grid, AF box, HUD text), which carry data-hud.
@@ -31,6 +66,7 @@ export async function captureSvg(svg: SVGSVGElement, scale = 6): Promise<Blob> {
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("width", String(w));
   clone.setAttribute("height", String(h));
+  await inlineImages(clone);
 
   const xml = new XMLSerializer().serializeToString(clone);
   const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
