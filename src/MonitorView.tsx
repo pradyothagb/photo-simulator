@@ -119,7 +119,6 @@ export default function MonitorView({
   const lightsDist = d + 80; // string lights ~2 m behind subject
   const treesDist = d + 180; // trees ~4.5 m behind
   const hillsDist = 4000;
-  const branchDist = Math.max(d * 0.4, 14);
 
   // World y is measured downward from the lens axis, so the ground sits at
   // +groundY. A level camera keeps the horizon at frame centre.
@@ -331,7 +330,6 @@ export default function MonitorView({
               ["mon-b-trees", stdDev(treesDist)],
               ["mon-b-city", stdDev(cityDist)],
               ["mon-b-subj", subjectBlur],
-              ["mon-b-branch", stdDev(branchDist)],
             ].map(([id, s]) => (
               <filter
                 key={id as string}
@@ -442,18 +440,6 @@ export default function MonitorView({
                   <g ref={subjRef}>
                     <SubjectGraphic />
                   </g>
-                </g>
-              </g>
-            </g>
-
-            {/* Foreground branch at the left edge */}
-            <g filter="url(#mon-b-branch)">
-              <g transform={layer(branchDist)}>
-                <g transform={`translate(${camX - halfWidthAt(branchDist)} ${-frameHeightAt(branchDist) * 0.18}) scale(${frameHeightAt(branchDist) / 60})`}>
-                  <path d="M-4 18 Q8 10 16 4" stroke={P.indoor ? "#7a6a52" : "#3b2f22"} strokeWidth={1.2} fill="none" />
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <ellipse key={i} cx={2 + i * 3.2} cy={15 - i * 2.6} rx={3.4} ry={1.5} transform={`rotate(${-30 + i * 9} ${2 + i * 3.2} ${15 - i * 2.6})`} fill={P.leaves[i % 2]} />
-                  ))}
                 </g>
               </g>
             </g>
