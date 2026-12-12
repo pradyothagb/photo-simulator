@@ -12,7 +12,7 @@ export type ScenePalette = {
   leaves: [string, string];
   lights: string[]; // bokeh colours
   lightsOpacity: number; // how visible the string lights are in this scene
-  // City backdrop: a sketch image replaces hills and trees.
+  // City backdrop: a skyline drawing replaces hills and trees.
   city?: boolean;
 };
 

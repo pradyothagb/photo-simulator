@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import cityImg from "./assets/city-sketch.jpg";
+import cityImg from "./assets/city-skyline.svg";
 import { Box, Flex, Text, useColorModeValue } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 import { SUBJECTS } from "./PhotographyGraphic";
@@ -19,9 +19,9 @@ const flashAnim = keyframes`
   0% { opacity: 0.95; }
   100% { opacity: 0; }
 `;
-// Size of the city sketch image; captureSvg inlines it for photos.
-const CITY_IMG_W = 612;
-const CITY_IMG_H = 459;
+// Size of the city skyline drawing; captureSvg inlines it for photos.
+const CITY_IMG_W = 1200;
+const CITY_IMG_H = 900;
 const LIGHTS_HEIGHT = 90; // string lights ~2.3 m above the ground
 
 type Props = {
@@ -172,11 +172,11 @@ export default function MonitorView({
     lights.push({ x, y: groundY - LIGHTS_HEIGHT + sag, k });
   }
 
-  // City backdrop: the sketch image as a flat skyline plate ~60 m behind the subject,
+  // City backdrop: the skyline drawing as a flat plate ~95 m behind the subject,
   // its bottom edge on the ground. Copies alternate mirrored so the camera
   // can pan without visible seams.
-  const cityDist = d + 2400;
-  const CITY_IN_PER_PX = 8; // image ≈ 125 m wide, tallest tower ≈ 85 m
+  const cityDist = d + 3600;
+  const CITY_IN_PER_PX = 3.2; // drawing ≈ 98 m wide, tallest spire ≈ 65 m
   const cityW = CITY_IMG_W * CITY_IN_PER_PX;
   const cityH = CITY_IMG_H * CITY_IN_PER_PX;
   const cityTiles: number[] = [];
@@ -356,7 +356,7 @@ export default function MonitorView({
               <rect x={0} y={0} width={VB_W} height={VB_H / 2} fill="url(#mon-cpl)" opacity={cpl * 0.55} style={{ mixBlendMode: "multiply" }} />
             )}
 
-            {/* City: sketch image plate */}
+            {/* City: skyline drawing plate */}
             {P.city && (
               <g filter="url(#mon-b-city)">
                 <g transform={layer(cityDist)}>
