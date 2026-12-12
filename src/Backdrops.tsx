@@ -14,7 +14,7 @@ import {
 } from "@chakra-ui/react";
 import { FiCheck, FiLayers, FiX } from "react-icons/fi";
 import type { LightScene, ScenePalette } from "./lighting";
-import cityImg from "./assets/city-sketch.jpg";
+import cityImg from "./assets/city-skyline.svg";
 
 /** Small drawing of a backdrop: sky, hills, trees (or hall drapes), lights, ground. */
 export function SceneThumb({ palette: P }: { palette: ScenePalette }) {
