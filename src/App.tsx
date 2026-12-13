@@ -1417,7 +1417,7 @@ const cropFactor = isCustomSensor
         names={t.scenes}
         labels={{ title: t.backdrops, hint: t.backdropHint, close: t.close, groups: t.backdropGroups }}
       />
-      <PhotoGallery isOpen={galleryOpen} onClose={() => setGalleryOpen(false)} photos={photos} onOpen={setViewerIndex} labels={photoLabels} />
+      <PhotoGallery isOpen={galleryOpen} onClose={() => setGalleryOpen(false)} photos={photos} onOpen={setViewerIndex} labels={photoLabels} locale={lang} />
       <PhotoViewer
         photos={photos}
         index={viewerIndex}
