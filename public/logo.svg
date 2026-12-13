@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-58.94 -58.94 117.87 117.87" width="512" height="512">
   <style>
-    .ink { stroke: #211f20; }
-    @media (prefers-color-scheme: dark) { .ink { stroke: #f2f2f2; } }
+    .ink { stroke: #1d6ef5; }
+    @media (prefers-color-scheme: dark) { .ink { stroke: #4a8ff5; } }
   </style>
   <defs>
     <clipPath id="band"><path clip-rule="evenodd" d="M54.73 0A54.73 54.73 0 1 0 -54.73 0A54.73 54.73 0 1 0 54.73 0ZM40.92 0A40.92 40.92 0 1 1 -40.92 0A40.92 40.92 0 1 1 40.92 0Z"/></clipPath>

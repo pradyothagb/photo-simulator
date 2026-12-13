@@ -24,6 +24,8 @@ import {
   Image,
   Input,
   Switch,
+  Icon,
+  Link,
 } from "@chakra-ui/react";
 import {
   TbRuler,
@@ -38,10 +40,12 @@ import {
   TbSquare,
   TbBolt,
   TbArrowsHorizontal,
+  TbMountain,
+  TbTarget,
   TbAdjustmentsHorizontal,
   TbCircleHalf2,
 } from "react-icons/tb";
-import { FiCamera, FiSun, FiMoon } from "react-icons/fi";
+import { FiCamera, FiSun, FiMoon, FiGithub } from "react-icons/fi";
 import { toImperial, toMetric } from "./utils/units";
 import { buildNativeSelectStyles } from "./selectStyles";
 import { BRANDS, CAMERAS, lensesForCamera, maxApertureAt, logProfilesFor } from "./gear";
@@ -53,6 +57,7 @@ import Joystick from "./Joystick";
 import FloatingPanel from "./FloatingPanel";
 import Logo from "./Logo";
 import { Field, Panel, Segmented } from "./ui";
+import { useCardColors } from "./uiColors";
 import { BackdropButton, BackdropGallery } from "./Backdrops";
 import {
   captureSvg,
@@ -534,11 +539,9 @@ const cropFactor = isCustomSensor
   };
 
   // ── Theme-aware colors 
-  const borderColor = useColorModeValue("gray.200", "gray.600");
-  const mutedText = useColorModeValue("gray.500", "gray.400");
-  const topBarBg = useColorModeValue("rgba(255,255,255,0.8)", "rgba(17,19,24,0.8)");
-  const statBg = useColorModeValue("gray.50", "whiteAlpha.50");
-  const accentSoft = useColorModeValue("blue.50", "rgba(66,153,225,0.12)");
+  const borderColor = useColorModeValue("#dce4ef", "whiteAlpha.200");
+  const card = useCardColors();
+  const mutedText = useColorModeValue("#5b6b82", "gray.400");
   const graphicTextColor = useColorModeValue("#1A202C", "#F7FAFC");
   const nativeSelectStyles = buildNativeSelectStyles(colorMode);
 
@@ -764,57 +767,65 @@ const cropFactor = isCustomSensor
 
   return (
     <Box minH="100vh">
-      {/* ── Top bar ── */}
+      {/* ── Header ── */}
       <Flex
-        position="sticky"
-        top={0}
-        zIndex={20}
-        bg={topBarBg}
-        backdropFilter="saturate(180%) blur(10px)"
-        align="center"
-        gap={2}
-        px={{ base: 3, md: 5 }}
-        h="56px"
-        borderBottom="1px"
-        borderColor={borderColor}
+        maxW="1640px"
+        mx="auto"
+        px={{ base: 4, md: 6 }}
+        pt={{ base: 5, md: 7 }}
+        pb={{ base: 1, md: 2 }}
+        gap={4}
+        align="flex-start"
+        justify="space-between"
       >
-        <Flex align="center" gap={2.5} mr="auto" minW={0}>
-          <Logo size={26} />
-          <Text as="h1" fontWeight="bold" fontSize={{ base: "md", md: "lg" }} letterSpacing="-0.01em" whiteSpace="nowrap">
-            Photo Simulator
+        <Box minW={0}>
+          <Flex align="center" gap={{ base: 2, md: 3 }}>
+            <Box color={card.accent} flexShrink={0} boxSize={{ base: "28px", md: "40px" }} sx={{ "& svg": { width: "100%", height: "100%" } }}>
+              <Logo size={40} />
+            </Box>
+            <Text as="h1" fontWeight="bold" fontSize={{ base: "2xl", sm: "3xl", md: "4xl", xl: "5xl" }} lineHeight="1.05" letterSpacing="-0.025em">
+              Photo Simulator
+            </Text>
+          </Flex>
+          <Text mt={2} color={mutedText} fontSize={{ base: "sm", md: "md" }} maxW="60ch">
+            {t.subtitle}
           </Text>
-        </Flex>
-        <Select
-          aria-label={t.language}
-          size="sm"
-          width={{ base: "96px", sm: "auto" }}
-          flexShrink={0}
-          value={lang}
-          onChange={(e) => setLang(e.target.value as Lang)}
-          {...sel}
-        >
-          {LANGUAGES.map((l) => (
-            <option key={l.code} value={l.code}>
-              {l.label}
-            </option>
-          ))}
-        </Select>
-        <Tooltip label={colorMode === "dark" ? t.lightMode : t.darkMode}>
-          <IconButton
-            aria-label="Toggle color mode"
-            icon={colorMode === "dark" ? <FiSun /> : <FiMoon />}
+        </Box>
+        <Flex gap={2} align="center" flexShrink={0}>
+          <Select
+            aria-label={t.language}
             size="sm"
-            variant="ghost"
-            rounded="full"
-            onClick={toggleColorMode}
-          />
-        </Tooltip>
+            width={{ base: "92px", sm: "auto" }}
+            value={lang}
+            onChange={(e) => setLang(e.target.value as Lang)}
+            {...sel}
+            bg={card.bg}
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label}
+              </option>
+            ))}
+          </Select>
+          <Tooltip label={colorMode === "dark" ? t.lightMode : t.darkMode}>
+            <IconButton
+              aria-label="Toggle color mode"
+              icon={colorMode === "dark" ? <FiSun /> : <FiMoon />}
+              size="md"
+              variant="outline"
+              bg={card.bg}
+              borderColor={borderColor}
+              rounded="xl"
+              onClick={toggleColorMode}
+            />
+          </Tooltip>
+        </Flex>
       </Flex>
 
       <Flex
         maxW="1640px"
         mx="auto"
-        px={{ base: 3, md: 5 }}
+        px={{ base: 3, md: 6 }}
         py={{ base: 3, md: 5 }}
         gap={{ base: 3, md: 5 }}
         direction={{ base: "column", lg: "row" }}
@@ -849,40 +860,68 @@ const cropFactor = isCustomSensor
               onChangeDistance={(val) => setDistanceToSubjectInInches(val)}
             />
 
-            <SimpleGrid columns={{ base: 2, md: 4 }} spacing={0} mt={4} rounded="xl" overflow="hidden" border="1px" borderColor={borderColor}>
+            <SimpleGrid columns={{ base: 2, xl: 4 }} spacing={{ base: 2, md: 3 }} mt={4}>
               {[
-                { label: t.near, value: convertUnits(nearFocalPointInInches, 0) },
-                { label: t.far, value: isInfinityFar ? "∞" : convertUnits(farFocalPointInInches, 0) },
-                { label: t.total, value: isInfinityFar ? "∞" : convertUnits(totalDofInches, 0), accent: true },
-                { label: t.hyperfocal, value: convertUnits(hyperFocalDistanceInInches, 0) },
-              ].map(({ label, value, accent }, i) => (
-                <Box
-                  key={label}
-                  px={4}
-                  py={3}
-                  bg={accent ? accentSoft : statBg}
-                  borderStyle="solid"
-                  borderColor={borderColor}
-                  borderLeftWidth={{ base: i % 2 ? "1px" : 0, md: i ? "1px" : 0 }}
-                  borderTopWidth={{ base: i >= 2 ? "1px" : 0, md: 0 }}
-                  borderRightWidth={0}
-                  borderBottomWidth={0}
-                >
-                  <Text fontSize="11px" color={mutedText} textTransform="uppercase" letterSpacing="wider" fontWeight="semibold">
-                    {label}
-                  </Text>
-                  <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="bold" mt={0.5} sx={{ fontVariantNumeric: "tabular-nums" }}>
-                    {value}
-                  </Text>
-                </Box>
-              ))}
+                { label: t.near, sub: t.nearSub, icon: TbTarget, value: convertUnits(nearFocalPointInInches, 0) },
+                { label: t.far, sub: t.farSub, icon: TbTarget, value: isInfinityFar ? "∞" : convertUnits(farFocalPointInInches, 0) },
+                { label: t.total, sub: t.totalSub, icon: TbArrowsHorizontal, value: isInfinityFar ? "∞" : convertUnits(totalDofInches, 0), accent: true },
+                { label: t.hyperfocal, sub: t.hyperSub, icon: TbMountain, value: convertUnits(hyperFocalDistanceInInches, 0) },
+              ].map(({ label, sub, icon, value, accent }) => {
+                const m = /^(.*?)\s*([a-zA-Z"'″′]+)$/.exec(value);
+                const num = m ? m[1] : value;
+                const unit = m ? m[2] : "";
+                return (
+                  <Box
+                    key={label}
+                    px={{ base: 3, md: 4 }}
+                    py={{ base: 3, md: 4 }}
+                    rounded="xl"
+                    border="1px solid"
+                    borderColor={accent ? card.accentBorder : borderColor}
+                    bg={accent ? card.accentSoft : card.bg}
+                    minW={0}
+                  >
+                    <Flex align="flex-start" gap={3}>
+                      <Flex
+                        align="center"
+                        justify="center"
+                        boxSize={{ base: 8, md: 9 }}
+                        display={{ base: "none", sm: "flex" }}
+                        rounded="full"
+                        bg={accent ? card.bg : card.accentSoft}
+                        color={card.accent}
+                        flexShrink={0}
+                      >
+                        <Icon as={icon} boxSize={4} />
+                      </Flex>
+                      <Box minW={0}>
+                        <Text fontSize="sm" fontWeight="bold" color={accent ? card.accent : undefined} lineHeight="short" wordBreak="break-word">
+                          {label}
+                        </Text>
+                        <Text fontSize="xs" color={mutedText} lineHeight="short" display={{ base: "none", sm: "block" }}>
+                          {sub}
+                        </Text>
+                      </Box>
+                    </Flex>
+                    <Text mt={{ base: 2, md: 3 }} fontSize={{ base: "2xl", md: "3xl" }} fontWeight="bold" letterSpacing="-0.02em" lineHeight="1" sx={{ fontVariantNumeric: "tabular-nums" }}>
+                      {num}
+                      {unit && (
+                        <Text as="span" fontSize={{ base: "md", md: "lg" }} fontWeight="semibold" ml={1}>
+                          {unit}
+                        </Text>
+                      )}
+                    </Text>
+                  </Box>
+                );
+              })}
             </SimpleGrid>
             <Flex justify="flex-end" mt={3}>
               <Tooltip label={canSetHyperfocal ? t.hyperTipOk : fill(t.hyperTipFar, convertUnits(hyperFocalDistanceInInches, 0))}>
                 <Button
                   size="sm"
-                  variant="ghost"
-                  colorScheme="teal"
+                  variant="outline"
+                  colorScheme="blue"
+                  bg={card.bg}
                   leftIcon={<TbFocusCentered />}
                   isDisabled={!canSetHyperfocal}
                   onClick={() => setDistanceToSubjectInInches(Math.round(hyperFocalDistanceInInches))}
@@ -1000,8 +1039,8 @@ const cropFactor = isCustomSensor
 
           {/* Focus & framing */}
           <Panel title={t.panelOptics} icon={TbAperture}>
-            <SimpleGrid columns={{ base: 1, xl: 2 }} spacingX={8} spacingY={3}>
-              <Field label={t.distance} icon={TbRuler} value={convertUnits(distanceToSubjectInInches, 1)}>
+            <SimpleGrid columns={{ base: 1, xl: 2 }} spacing={3}>
+              <Field boxed label={t.distance} icon={TbRuler} value={convertUnits(distanceToSubjectInInches, 1)}>
                 {renderSlider({
                   label: t.distance,
                   value: distanceToSubjectInInches,
@@ -1012,7 +1051,7 @@ const cropFactor = isCustomSensor
                   marks: thinMarks(distanceMarks, (m) => m.value, 10, 400, markGap),
                 })}
               </Field>
-              <Field label={t.cameraHeight} icon={TbArrowsVertical} value={convertUnits(cameraHeightInInches, 1)}>
+              <Field boxed label={t.cameraHeight} icon={TbArrowsVertical} value={convertUnits(cameraHeightInInches, 1)}>
                 {renderSlider({
                   label: t.cameraHeight,
                   value: cameraHeightInInches,
@@ -1024,6 +1063,7 @@ const cropFactor = isCustomSensor
                 })}
               </Field>
               <Field
+                boxed
                 label={t.focalLength}
                 icon={TbZoomIn}
                 value={`${Math.round(focalLengthInMillimeters)} mm`}
@@ -1036,7 +1076,7 @@ const cropFactor = isCustomSensor
                 }
               >
                 <Flex align="flex-start" gap={3}>
-                  <Image src={Fisheye} alt="Wide-angle lens" h="30px" mt="-6px" flexShrink={0} opacity={0.9} />
+                  <Image src={Fisheye} alt="Wide-angle lens" h="30px" mt="-6px" flexShrink={0} opacity={0.9} display={{ base: "none", sm: "block" }} />
                   <Box flex="1" minW={0}>
                     {renderSlider({
                       label: t.focalLength,
@@ -1049,10 +1089,11 @@ const cropFactor = isCustomSensor
                       marks: thinMarks(focalMarks, (v) => v, focalMin, focalMax, markGap).map((v) => ({ value: v, label: String(v) })),
                     })}
                   </Box>
-                  <Image src={Telephoto} alt="Telephoto lens" h="30px" mt="-6px" flexShrink={0} opacity={0.9} />
+                  <Image src={Telephoto} alt="Telephoto lens" h="30px" mt="-6px" flexShrink={0} opacity={0.9} display={{ base: "none", sm: "block" }} />
                 </Flex>
               </Field>
               <Field
+                boxed
                 label={t.aperture}
                 icon={TbAperture}
                 value={`f/${aperture.toFixed(1)}`}
@@ -1343,6 +1384,28 @@ const cropFactor = isCustomSensor
             </Stack>
           </Panel>
         </Stack>
+      </Flex>
+
+      <Flex
+        maxW="1640px"
+        mx="auto"
+        px={{ base: 4, md: 6 }}
+        pt={2}
+        pb={8}
+        gap={3}
+        justify="space-between"
+        align="center"
+        wrap="wrap"
+        fontSize="sm"
+        color={mutedText}
+      >
+        <Link href="https://github.com/pradyothagb/photo-simulator" isExternal display="flex" alignItems="center" gap={2} _hover={{ color: card.accent }}>
+          <FiGithub /> {t.github}
+        </Link>
+        <Flex align="center" gap={2}>
+          <Box color={card.accent}><Logo size={16} /></Box>
+          Photo Simulator
+        </Flex>
       </Flex>
 
       <BackdropGallery
