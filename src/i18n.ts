@@ -106,7 +106,6 @@ type Dict = {
   scenes: Record<string, string>;
   backdrops: string;
   dofTitle: string;
-  tagline: string;
   subtitle: string;
   nearSub: string;
   farSub: string;
@@ -147,7 +146,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "Fotos",
     backdropHint: "Wähle, wo du fotografierst. EV = Helligkeit der Szene (bei ISO 100), K = Farbe des Lichts.",
     backdropGroups: { day: "Tag", evening: "Abend & Nacht", city: "Stadt", indoor: "Innen" },
-    tagline: "Optisches Planungstool",
     subtitle: "Sieh, wie Kamera, Objektiv und Licht Schärfe und Bild verändern.",
     nearSub: "Nächster scharfer Punkt",
     farSub: "Fernster scharfer Punkt",
@@ -276,7 +274,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "Fotografije",
     backdropHint: "Odaberi gdje snimaš. EV = svjetlina scene (pri ISO 100), K = boja svjetla.",
     backdropGroups: { day: "Dan", evening: "Veče i noć", city: "Grad", indoor: "Unutra" },
-    tagline: "Alat za optičko planiranje",
     subtitle: "Pogledajte kako kamera, objektiv i svjetlo mijenjaju oštrinu i sliku.",
     nearSub: "Najbliža oštra tačka",
     farSub: "Najdalja oštra tačka",
@@ -404,7 +401,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "Fotografije",
     backdropHint: "Izaberi gde snimaš. EV = svetlina scene (pri ISO 100), K = boja svetla.",
     backdropGroups: { day: "Dan", evening: "Veče i noć", city: "Grad", indoor: "Unutra" },
-    tagline: "Алат за оптичко планирање",
     subtitle: "Погледајте како камера, објектив и светло мењају оштрину и слику.",
     nearSub: "Најближа оштра тачка",
     farSub: "Најдаља оштра тачка",
@@ -532,7 +528,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "Fotot",
     backdropHint: "Zgjidh ku po fotografon. EV = ndriçimi i skenës (në ISO 100), K = ngjyra e dritës.",
     backdropGroups: { day: "Ditë", evening: "Mbrëmje & natë", city: "Qytet", indoor: "Brenda" },
-    tagline: "Mjet planifikimi optik",
     subtitle: "Shihni si kamera, objektivi dhe drita ndryshojnë mprehtësinë dhe imazhin.",
     nearSub: "Pika më e afërt e mprehtë",
     farSub: "Pika më e largët e mprehtë",
@@ -660,7 +655,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "Photos",
     backdropHint: "Choose where you're shooting. EV = how bright the scene is (at ISO 100), K = the colour of the light.",
     backdropGroups: { day: "Daytime", evening: "Evening & night", city: "City", indoor: "Indoor" },
-    tagline: "Optical planning tool",
     subtitle: "See how your camera, lens and light change sharpness and the final picture.",
     nearSub: "Nearest sharp point",
     farSub: "Farthest sharp point",
@@ -773,7 +767,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "Fotoğraflar",
     backdropHint: "Nerede çektiğini seç. EV = sahnenin parlaklığı (ISO 100'de), K = ışığın rengi.",
     backdropGroups: { day: "Gündüz", evening: "Akşam & gece", city: "Şehir", indoor: "İç mekân" },
-    tagline: "Optik planlama aracı",
     subtitle: "Kamera, lens ve ışığın netliği ve görüntüyü nasıl değiştirdiğini görün.",
     nearSub: "En yakın net nokta",
     farSub: "En uzak net nokta",
@@ -901,7 +894,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "Fotos",
     backdropHint: "Elige dónde fotografías. EV = brillo de la escena (a ISO 100), K = color de la luz.",
     backdropGroups: { day: "Día", evening: "Tarde y noche", city: "Ciudad", indoor: "Interior" },
-    tagline: "Herramienta de planificación óptica",
     subtitle: "Mira cómo la cámara, el objetivo y la luz cambian la nitidez y la imagen.",
     nearSub: "Punto nítido más cercano",
     farSub: "Punto nítido más lejano",
@@ -1029,7 +1021,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "Photos",
     backdropHint: "Choisissez où vous photographiez. EV = luminosité de la scène (à ISO 100), K = couleur de la lumière.",
     backdropGroups: { day: "Jour", evening: "Soir & nuit", city: "Ville", indoor: "Intérieur" },
-    tagline: "Outil de planification optique",
     subtitle: "Voyez comment l'appareil, l'objectif et la lumière changent la netteté et l'image.",
     nearSub: "Point net le plus proche",
     farSub: "Point net le plus éloigné",
@@ -1157,7 +1148,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "Фото",
     backdropHint: "Выберите место съёмки. EV — яркость сцены (при ISO 100), K — цвет света.",
     backdropGroups: { day: "День", evening: "Вечер и ночь", city: "Город", indoor: "В помещении" },
-    tagline: "Инструмент оптического планирования",
     subtitle: "Посмотрите, как камера, объектив и свет меняют резкость и кадр.",
     nearSub: "Ближайшая резкая точка",
     farSub: "Дальняя резкая точка",
@@ -1285,7 +1275,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "写真",
     backdropHint: "撮影場所を選びます。EV＝シーンの明るさ（ISO 100）、K＝光の色。",
     backdropGroups: { day: "昼", evening: "夕方・夜", city: "都市", indoor: "屋内" },
-    tagline: "光学プランニングツール",
     subtitle: "カメラ・レンズ・光がピントと写りをどう変えるかを確認できます。",
     nearSub: "最も近いピント位置",
     farSub: "最も遠いピント位置",
@@ -1412,7 +1401,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "照片",
     backdropHint: "选择拍摄场景。EV = 场景亮度（ISO 100 时），K = 光线色温。",
     backdropGroups: { day: "白天", evening: "傍晚和夜晚", city: "城市", indoor: "室内" },
-    tagline: "光学规划工具",
     subtitle: "查看相机、镜头和光线如何改变清晰度与画面。",
     nearSub: "最近清晰点",
     farSub: "最远清晰点",
@@ -1540,7 +1528,6 @@ export const DICT: Record<Lang, Dict> = {
     photos: "사진",
     backdropHint: "촬영 장소를 고르세요. EV = 장면의 밝기(ISO 100 기준), K = 빛의 색.",
     backdropGroups: { day: "낮", evening: "저녁·밤", city: "도시", indoor: "실내" },
-    tagline: "광학 계획 도구",
     subtitle: "카메라, 렌즈, 빛이 선명도와 사진을 어떻게 바꾸는지 확인하세요.",
     nearSub: "가장 가까운 선명한 지점",
     farSub: "가장 먼 선명한 지점",

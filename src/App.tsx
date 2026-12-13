@@ -779,15 +779,14 @@ const cropFactor = isCustomSensor
         justify="space-between"
       >
         <Box minW={0}>
-          <Flex align="center" gap={2} mb={2}>
-            <Box color="blue.500"><Logo size={18} /></Box>
-            <Text fontSize={{ base: "10px", sm: "xs" }} fontWeight="bold" color={card.accent} textTransform="uppercase" letterSpacing={{ base: "0.12em", sm: "0.18em" }}>
-              {t.tagline}
+          <Flex align="center" gap={{ base: 2, md: 3 }}>
+            <Box color={card.accent} flexShrink={0} boxSize={{ base: "28px", md: "40px" }} sx={{ "& svg": { width: "100%", height: "100%" } }}>
+              <Logo size={40} />
+            </Box>
+            <Text as="h1" fontWeight="bold" fontSize={{ base: "2xl", sm: "3xl", md: "4xl", xl: "5xl" }} lineHeight="1.05" letterSpacing="-0.025em">
+              Photo Simulator
             </Text>
           </Flex>
-          <Text as="h1" fontWeight="bold" fontSize={{ base: "2xl", sm: "3xl", md: "4xl", xl: "5xl" }} lineHeight="1.05" letterSpacing="-0.025em">
-            Photo Simulator
-          </Text>
           <Text mt={2} color={mutedText} fontSize={{ base: "sm", md: "md" }} maxW="60ch">
             {t.subtitle}
           </Text>
