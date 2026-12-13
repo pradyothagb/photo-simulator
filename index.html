@@ -10,15 +10,15 @@
       /* Opening animation: the aperture draws in, the blades spin closed,
          then an iris opens onto the app. Markup and script are in <body>. */
       #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
-        --bg: #ffffff; --ink: #211f20; overflow: hidden; cursor: pointer; }
-      #splash.dark { --bg: #1a202c; --ink: #f2f2f2; }
+        --bg: #f5f9ff; --ink: #0f172a; --logo: #1d6ef5; overflow: hidden; cursor: pointer; }
+      #splash.dark { --bg: #070d18; --ink: #e6ecf5; --logo: #4a8ff5; }
       #splash .iris { position: absolute; left: 50%; top: 50%; width: 0; height: 0;
         border-radius: 50%; transform: translate(-50%, -50%);
         box-shadow: 0 0 0 200vmax var(--bg); }
       #splash .mark { position: relative; display: grid; justify-items: center; gap: 18px; color: var(--ink);
         font: 600 clamp(20px, 4vw, 28px)/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         letter-spacing: 0.02em; }
-      #splash svg { width: clamp(88px, 18vmin, 128px); height: auto; overflow: visible; }
+      #splash svg { color: var(--logo); width: clamp(88px, 18vmin, 128px); height: auto; overflow: visible; }
       #splash .ring { stroke-dasharray: 400; stroke-dashoffset: 400;
         animation: sp-draw 0.7s cubic-bezier(.6,0,.3,1) forwards; }
       #splash .inner { transform: scale(0.2); opacity: 0;
