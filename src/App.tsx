@@ -10,13 +10,9 @@ import {
   Text,
   Select,
   Button,
-  Radio,
   Stack,
-  RadioGroup,
-  Icon,
   Wrap,
   WrapItem,
-  Divider,
   SimpleGrid,
   Badge,
   IconButton,
@@ -25,6 +21,9 @@ import {
   useBreakpointValue,
   Tooltip,
   Checkbox,
+  Image,
+  Input,
+  Switch,
 } from "@chakra-ui/react";
 import {
   TbRuler,
@@ -34,6 +33,13 @@ import {
   TbArrowsVertical,
   TbPictureInPictureOn,
   TbPictureInPictureOff,
+  TbFocus2,
+  TbFocusCentered,
+  TbSquare,
+  TbBolt,
+  TbArrowsHorizontal,
+  TbAdjustmentsHorizontal,
+  TbCircleHalf2,
 } from "react-icons/tb";
 import { FiCamera, FiSun, FiMoon } from "react-icons/fi";
 import { toImperial, toMetric } from "./utils/units";
@@ -46,6 +52,7 @@ import MonitorView from "./MonitorView";
 import Joystick from "./Joystick";
 import FloatingPanel from "./FloatingPanel";
 import Logo from "./Logo";
+import { Field, Panel, Segmented } from "./ui";
 import { BackdropButton, BackdropGallery } from "./Backdrops";
 import {
   captureSvg,
@@ -527,10 +534,11 @@ const cropFactor = isCustomSensor
   };
 
   // ── Theme-aware colors 
-  const cardBg = useColorModeValue("white", "gray.700");
   const borderColor = useColorModeValue("gray.200", "gray.600");
   const mutedText = useColorModeValue("gray.500", "gray.400");
-  const topBarBg = useColorModeValue("gray.50", "gray.900");
+  const topBarBg = useColorModeValue("rgba(255,255,255,0.8)", "rgba(17,19,24,0.8)");
+  const statBg = useColorModeValue("gray.50", "whiteAlpha.50");
+  const accentSoft = useColorModeValue("blue.50", "rgba(66,153,225,0.12)");
   const graphicTextColor = useColorModeValue("#1A202C", "#F7FAFC");
   const nativeSelectStyles = buildNativeSelectStyles(colorMode);
 
@@ -592,7 +600,7 @@ const cropFactor = isCustomSensor
   };
 
   // narrower track on phones: labels need a larger share of it
-  const markGap = narrow ? 0.11 : 0.045;
+  const markGap = narrow ? 0.11 : 0.07;
 
   const labelStyles = {
     mt: "2",
@@ -701,21 +709,78 @@ const cropFactor = isCustomSensor
     </>
   );
 
+  // Shared select styling
+  const sel = {
+    bg: nativeSelectStyles.bg,
+    color: nativeSelectStyles.color,
+    borderColor: nativeSelectStyles.borderColor,
+    iconColor: nativeSelectStyles.iconColor,
+    _hover: nativeSelectStyles._hover,
+    _focus: nativeSelectStyles._focus,
+    _active: nativeSelectStyles._active,
+    sx: nativeSelectStyles.sx,
+  };
+
+  const renderSlider = (opts: {
+    label: string;
+    value: number;
+    onChange: (v: number) => void;
+    min: number;
+    max: number;
+    step: number;
+    marks: { value: number; label: string }[];
+    disabled?: boolean;
+  }) => (
+    <Box px={1} pb={6}>
+      <Slider
+        focusThumbOnChange={false}
+        aria-label={opts.label}
+        colorScheme="blue"
+        value={opts.value}
+        onChange={opts.onChange}
+        min={opts.min}
+        max={opts.max}
+        step={opts.step}
+        isDisabled={opts.disabled}
+      >
+        {opts.marks.map(({ label, value }) => (
+          <SliderMark key={value} value={value} {...labelStyles}>
+            {label}
+          </SliderMark>
+        ))}
+        <SliderTrack>
+          <SliderFilledTrack />
+        </SliderTrack>
+        <SliderThumb />
+      </Slider>
+    </Box>
+  );
+
+  const warn = (text: string) => (
+    <Badge colorScheme="orange" variant="subtle" fontSize="xs" whiteSpace="normal" textTransform="none" display="inline-block" px={2} py={1} rounded="md">
+      {text}
+    </Badge>
+  );
+
   return (
-    <>
+    <Box minH="100vh">
+      {/* ── Top bar ── */}
       <Flex
+        position="sticky"
+        top={0}
+        zIndex={20}
         bg={topBarBg}
-        justify="flex-end"
+        backdropFilter="saturate(180%) blur(10px)"
         align="center"
         gap={2}
-        px={{ base: 3, md: 4 }}
-        py={2}
+        px={{ base: 3, md: 5 }}
+        h="56px"
         borderBottom="1px"
         borderColor={borderColor}
       >
-        <Flex align="center" gap={2} mr="auto" minW={0}>
-          <Logo size={24} />
-          <Text as="h1" fontWeight="semibold" fontSize={{ base: "sm", sm: "md", md: "lg" }} whiteSpace="nowrap">
+        <Flex align="center" gap={2.5} mr="auto" minW={0}>
+          <Logo size={26} />
+          <Text as="h1" fontWeight="bold" fontSize={{ base: "md", md: "lg" }} letterSpacing="-0.01em" whiteSpace="nowrap">
             Photo Simulator
           </Text>
         </Flex>
@@ -726,11 +791,7 @@ const cropFactor = isCustomSensor
           flexShrink={0}
           value={lang}
           onChange={(e) => setLang(e.target.value as Lang)}
-          bg={nativeSelectStyles.bg}
-          color={nativeSelectStyles.color}
-          borderColor={nativeSelectStyles.borderColor}
-          iconColor={nativeSelectStyles.iconColor}
-          sx={nativeSelectStyles.sx}
+          {...sel}
         >
           {LANGUAGES.map((l) => (
             <option key={l.code} value={l.code}>
@@ -738,170 +799,117 @@ const cropFactor = isCustomSensor
             </option>
           ))}
         </Select>
-        <Tooltip
-          label={colorMode === "dark" ? t.lightMode : t.darkMode}
-        >
+        <Tooltip label={colorMode === "dark" ? t.lightMode : t.darkMode}>
           <IconButton
             aria-label="Toggle color mode"
             icon={colorMode === "dark" ? <FiSun /> : <FiMoon />}
             size="sm"
             variant="ghost"
+            rounded="full"
             onClick={toggleColorMode}
           />
         </Tooltip>
       </Flex>
 
-      <Flex direction={{ base: "column", lg: "row" }} align="flex-start">
-      <Box flex="1" minW={0} w="100%">
-      <Box p={2} pt={4}>
-        <PhotographyGraphic
-          distanceToSubjectInInches={distanceToSubjectInInches}
-          nearFocalPointInInches={nearFocalPointInInches}
-          farFocalPointInInches={farFocalPointInInches}
-          farDistanceInInches={farDistanceInInches}
-          subject={subject as keyof typeof SUBJECTS}
-          focalLength={focalLengthInMillimeters}
-          aperture={aperture}
-          system={system}
-          verticalFieldOfView={verticalFieldOfView}
-          cameraHeight={cameraHeightInInches}
-          minCameraHeight={CAMERA_HEIGHT_MIN}
-          maxCameraHeight={CAMERA_HEIGHT_MAX}
-          onChangeCameraHeight={setCameraHeightInInches}
-          textColor={graphicTextColor}
-          onChangeDistance={(val) => setDistanceToSubjectInInches(val)}
-        />
-      </Box>
-
-      {/* ── DoF Stats Panel ── */}
-      <Box px={6} pt={2}>
-        <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3}>
-          {[
-            {
-              label: t.near,
-              value: convertUnits(nearFocalPointInInches, 0),
-            },
-            {
-              label: t.far,
-              value: isInfinityFar
-                ? "∞"
-                : convertUnits(farFocalPointInInches, 0),
-            },
-            {
-              label: t.total,
-              value: isInfinityFar ? "∞" : convertUnits(totalDofInches, 0),
-            },
-            {
-              label: t.hyperfocal,
-              value: convertUnits(hyperFocalDistanceInInches, 0),
-            },
-          ].map(({ label, value }) => (
-            <Box
-              key={label}
-              bg={cardBg}
-              rounded="lg"
-              p={3}
-              textAlign="center"
-              border="1px"
-              borderColor={borderColor}
-            >
-              <Text
-                fontSize="xs"
-                color={mutedText}
-                textTransform="uppercase"
-                letterSpacing="wide"
-              >
-                {label}
-              </Text>
-              <Text fontSize="lg" fontWeight="bold" mt={1}>
-                {value}
-              </Text>
-            </Box>
-          ))}
-        </SimpleGrid>
-
-        {/* DoF character badge + Set Hyperfocal action */}
-        <Flex justify="space-between" align="center" mt={3}>
-          <Badge
-            colorScheme={dofCharacter.color}
-            px={3}
-            py={1}
-            rounded="full"
-            fontSize="sm"
-          >
-            {dofCharacter.label}
-          </Badge>
-          <Tooltip
-            label={
-              canSetHyperfocal
-                ? t.hyperTipOk
-                : fill(t.hyperTipFar, convertUnits(hyperFocalDistanceInInches, 0))
+      <Flex
+        maxW="1640px"
+        mx="auto"
+        px={{ base: 3, md: 5 }}
+        py={{ base: 3, md: 5 }}
+        gap={{ base: 3, md: 5 }}
+        direction={{ base: "column", lg: "row" }}
+        align={{ base: "stretch", lg: "flex-start" }}
+      >
+        {/* ── Left: diagram, results and controls ── */}
+        <Stack flex="1" minW={0} spacing={{ base: 3, md: 5 }}>
+          <Panel
+            title={t.dofTitle}
+            icon={TbFocus2}
+            action={
+              <Badge colorScheme={dofCharacter.color} px={2.5} py={0.5} rounded="full" fontSize="xs" textTransform="none">
+                {dofCharacter.label}
+              </Badge>
             }
           >
-            <Button
-              size="xs"
-              variant="outline"
-              colorScheme="teal"
-              isDisabled={!canSetHyperfocal}
-              onClick={() =>
-                setDistanceToSubjectInInches(
-                  Math.round(hyperFocalDistanceInInches)
-                )
-              }
-            >
-              {t.setHyperfocal}
-            </Button>
-          </Tooltip>
-        </Flex>
-      </Box>
+            <PhotographyGraphic
+              distanceToSubjectInInches={distanceToSubjectInInches}
+              nearFocalPointInInches={nearFocalPointInInches}
+              farFocalPointInInches={farFocalPointInInches}
+              farDistanceInInches={farDistanceInInches}
+              subject={subject as keyof typeof SUBJECTS}
+              focalLength={focalLengthInMillimeters}
+              aperture={aperture}
+              system={system}
+              verticalFieldOfView={verticalFieldOfView}
+              cameraHeight={cameraHeightInInches}
+              minCameraHeight={CAMERA_HEIGHT_MIN}
+              maxCameraHeight={CAMERA_HEIGHT_MAX}
+              onChangeCameraHeight={setCameraHeightInInches}
+              textColor={graphicTextColor}
+              onChangeDistance={(val) => setDistanceToSubjectInInches(val)}
+            />
 
-      {/* ── Controls ── */}
-      <Box px={6}>
-        <Box pt={4}>
-          <Flex gap={2} align="center">
-            <Flex w="20%" justify="flex-end" align="center" gap={1.5}>
-              <Icon as={TbRuler} boxSize={4} color={mutedText} />
-              <Text fontSize="sm">{t.units}</Text>
-            </Flex>
-            <Box flexGrow={1}>
-              <RadioGroup
-                onChange={(v) => setSystem(v as "Imperial" | "Metric")}
-                value={system}
-              >
-                <Stack direction="row">
-                  {SYSTEMS.map((s) => (
-                    <Radio value={s} key={s} colorScheme="blue">
-                      {t[s]}
-                    </Radio>
-                  ))}
-                </Stack>
-              </RadioGroup>
-            </Box>
-          </Flex>
-        </Box>
-
-        {/* Camera + Lens */}
-        <Box pt={6}>
-          <Flex gap={3} direction={{ base: "column", md: "row" }}>
-            <Flex gap={2} width={{ base: "100%", md: "50%" }}>
-              <Flex w={{ base: "72px", md: "20%" }} mt={2} justify="flex-end" align="center" gap={1.5} flexShrink={0}>
-                <Icon as={FiCamera} boxSize={4} color={mutedText} />
-                <Text fontSize="sm" textAlign="right">{t.camera}</Text>
-              </Flex>
-              <Box flexGrow={1}>
-                <Select
-                  bg={nativeSelectStyles.bg}
-                  color={nativeSelectStyles.color}
-                  borderColor={nativeSelectStyles.borderColor}
-                  iconColor={nativeSelectStyles.iconColor}
-                  _hover={nativeSelectStyles._hover}
-                  _focus={nativeSelectStyles._focus}
-                  _active={nativeSelectStyles._active}
-                  sx={nativeSelectStyles.sx}
-                  aria-label={t.camera}
-                  value={cameraId}
-                  onChange={(e) => selectCamera(e.target.value)}
+            <SimpleGrid columns={{ base: 2, md: 4 }} spacing={0} mt={4} rounded="xl" overflow="hidden" border="1px" borderColor={borderColor}>
+              {[
+                { label: t.near, value: convertUnits(nearFocalPointInInches, 0) },
+                { label: t.far, value: isInfinityFar ? "∞" : convertUnits(farFocalPointInInches, 0) },
+                { label: t.total, value: isInfinityFar ? "∞" : convertUnits(totalDofInches, 0), accent: true },
+                { label: t.hyperfocal, value: convertUnits(hyperFocalDistanceInInches, 0) },
+              ].map(({ label, value, accent }, i) => (
+                <Box
+                  key={label}
+                  px={4}
+                  py={3}
+                  bg={accent ? accentSoft : statBg}
+                  borderStyle="solid"
+                  borderColor={borderColor}
+                  borderLeftWidth={{ base: i % 2 ? "1px" : 0, md: i ? "1px" : 0 }}
+                  borderTopWidth={{ base: i >= 2 ? "1px" : 0, md: 0 }}
+                  borderRightWidth={0}
+                  borderBottomWidth={0}
                 >
+                  <Text fontSize="11px" color={mutedText} textTransform="uppercase" letterSpacing="wider" fontWeight="semibold">
+                    {label}
+                  </Text>
+                  <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="bold" mt={0.5} sx={{ fontVariantNumeric: "tabular-nums" }}>
+                    {value}
+                  </Text>
+                </Box>
+              ))}
+            </SimpleGrid>
+            <Flex justify="flex-end" mt={3}>
+              <Tooltip label={canSetHyperfocal ? t.hyperTipOk : fill(t.hyperTipFar, convertUnits(hyperFocalDistanceInInches, 0))}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  colorScheme="teal"
+                  leftIcon={<TbFocusCentered />}
+                  isDisabled={!canSetHyperfocal}
+                  onClick={() => setDistanceToSubjectInInches(Math.round(hyperFocalDistanceInInches))}
+                >
+                  {t.setHyperfocal}
+                </Button>
+              </Tooltip>
+            </Flex>
+          </Panel>
+
+          {/* Gear */}
+          <Panel
+            title={t.panelSetup}
+            icon={FiCamera}
+            action={
+              <Segmented
+                label={t.units}
+                size="xs"
+                value={system}
+                options={SYSTEMS.map((s) => ({ value: s, label: t[s] }))}
+                onChange={(v) => setSystem(v)}
+              />
+            }
+          >
+            <SimpleGrid columns={{ base: 1, md: 2 }} spacingX={5} spacingY={4}>
+              <Field label={t.camera} icon={FiCamera}>
+                <Select {...sel} aria-label={t.camera} value={cameraId} onChange={(e) => selectCamera(e.target.value)}>
                   <option value="">— {t.manual} —</option>
                   {BRANDS.map((b) => (
                     <optgroup key={b} label={b}>
@@ -913,293 +921,31 @@ const cropFactor = isCustomSensor
                     </optgroup>
                   ))}
                 </Select>
-              </Box>
-            </Flex>
-            <Flex gap={2} width={{ base: "100%", md: "50%" }}>
-              <Flex w={{ base: "72px", md: "20%" }} mt={2} justify="flex-end" align="center" gap={1.5} flexShrink={0}>
-                <Icon as={TbAperture} boxSize={4} color={mutedText} />
-                <Text fontSize="sm" textAlign="right">{t.lens}</Text>
-              </Flex>
-              <Box flexGrow={1}>
-                <Select
-                  bg={nativeSelectStyles.bg}
-                  color={nativeSelectStyles.color}
-                  borderColor={nativeSelectStyles.borderColor}
-                  iconColor={nativeSelectStyles.iconColor}
-                  _hover={nativeSelectStyles._hover}
-                  _focus={nativeSelectStyles._focus}
-                  _active={nativeSelectStyles._active}
-                  sx={nativeSelectStyles.sx}
-                  aria-label={t.lens}
-                  value={lensId}
-                  isDisabled={!camera}
-                  onChange={(e) => selectLens(e.target.value)}
-                >
+              </Field>
+              <Field label={t.lens} icon={TbAperture}>
+                <Select {...sel} aria-label={t.lens} value={lensId} isDisabled={!camera} onChange={(e) => selectLens(e.target.value)}>
                   {!camera?.fixedLens && <option value="">— {t.manual} —</option>}
                   {Array.from(new Set(cameraLenses.map((l) => l.maker))).map((maker) => (
                     <optgroup key={maker} label={maker}>
-                      {cameraLenses.filter((l) => l.maker === maker).map((l) => (
-                        <option key={l.id} value={l.id}>
-                          {maker} {l.name}
-                        </option>
-                      ))}
+                      {cameraLenses
+                        .filter((l) => l.maker === maker)
+                        .map((l) => (
+                          <option key={l.id} value={l.id}>
+                            {maker} {l.name}
+                          </option>
+                        ))}
                     </optgroup>
                   ))}
                 </Select>
-              </Box>
-            </Flex>
-          </Flex>
-          {lens && (
-            <Flex mt={2} justify="flex-start" pl={{ base: "80px", md: "calc(10% + 8px)" }}>
-              <Badge colorScheme="blue" variant="subtle" px={2} py={0.5} fontSize="xs" rounded="md" textTransform="none">
-                {lens.maker} · {isPrime ? `${lens.minFocal} mm` : `${lens.minFocal}–${lens.maxFocal} mm`} ·{" "}
-                {lens.apertureWide === lens.apertureTele ? `f/${lens.apertureWide}` : `f/${lens.apertureWide}–${lens.apertureTele}`}
-                {camera ? ` · ${camera.brand} ${camera.model}` : ""}
-              </Badge>
-            </Flex>
-          )}
-        </Box>
-
-        {/* Subject Distance */}
-        <Box pt={6}>
-          <Flex gap={2} align={{ base: "stretch", md: "center" }} direction={{ base: "column", md: "row" }}>
-            <Flex w={{ base: "100%", md: "20%" }} justify={{ base: "space-between", md: "flex-end" }} align="center" gap={1.5} direction={{ base: "row", md: "column" }}>
-              <Flex align="center" gap={1.5}>
-                <Icon as={TbRuler} boxSize={4} color={mutedText} />
-                <Text fontSize="sm" textAlign="right">
-                  {t.distance} ({system === "Imperial" ? "ft" : "m"})
-                </Text>
-              </Flex>
-              <Text display={{ base: "block", xl: "none" }} fontSize="xs" color={mutedText}>
-                {convertUnits(distanceToSubjectInInches, 1)}
-              </Text>
-            </Flex>
-            <Box flexGrow={1} px={{ base: 3, md: 0 }} pb={{ base: 4, md: 0 }}>
-              <Slider focusThumbOnChange={false}
-                aria-label="distance to subject"
-                colorScheme="blue"
-                value={distanceToSubjectInInches}
-                onChange={(val: number) => setDistanceToSubjectInInches(val)}
-                min={10}
-                max={400}
-                step={1}
-              >
-                {thinMarks(distanceMarks, (m) => m.value, 10, 400, markGap).map(({ label, value }) => (
-                  <SliderMark key={value} value={value} {...labelStyles}>
-                    {label}
-                  </SliderMark>
-                ))}
-                <SliderTrack>
-                  <SliderFilledTrack />
-                </SliderTrack>
-                <SliderThumb />
-              </Slider>
-            </Box>
-          </Flex>
-        </Box>
-
-        {/* Camera Height */}
-        <Box pt={6}>
-          <Flex gap={2} align={{ base: "stretch", md: "center" }} direction={{ base: "column", md: "row" }}>
-            <Flex w={{ base: "100%", md: "20%" }} justify={{ base: "space-between", md: "flex-end" }} align="center" gap={1.5} direction={{ base: "row", md: "column" }}>
-              <Flex align="center" gap={1.5}>
-                <Icon as={TbArrowsVertical} boxSize={4} color={mutedText} />
-                <Text fontSize="sm" textAlign="right">
-                  {t.cameraHeight} ({system === "Imperial" ? "ft" : "m"})
-                </Text>
-              </Flex>
-              <Text display={{ base: "block", xl: "none" }} fontSize="xs" color={mutedText}>
-                {convertUnits(cameraHeightInInches, 1)}
-              </Text>
-            </Flex>
-            <Box flexGrow={1} px={{ base: 3, md: 0 }} pb={{ base: 4, md: 0 }}>
-              <Slider focusThumbOnChange={false}
-                aria-label="camera height"
-                colorScheme="blue"
-                value={cameraHeightInInches}
-                onChange={(val: number) => setCameraHeightInInches(val)}
-                min={CAMERA_HEIGHT_MIN}
-                max={CAMERA_HEIGHT_MAX}
-                step={1}
-              >
-                {thinMarks(cameraHeightMarks, (m) => m.value, CAMERA_HEIGHT_MIN, CAMERA_HEIGHT_MAX, markGap).map(({ label, value }) => (
-                  <SliderMark key={value} value={value} {...labelStyles}>
-                    {label}
-                  </SliderMark>
-                ))}
-                <SliderTrack>
-                  <SliderFilledTrack />
-                </SliderTrack>
-                <SliderThumb />
-              </Slider>
-            </Box>
-          </Flex>
-        </Box>
-
-        {/* Focal Length */}
-        <Box pt={6}>
-          <Flex gap={2} align={{ base: "stretch", md: "center" }} direction={{ base: "column", md: "row" }}>
-            <Flex w={{ base: "100%", md: "20%" }} justify={{ base: "space-between", md: "flex-end" }} align="center" gap={1.5} direction={{ base: "row", md: "column" }}>
-              <Flex align="center" gap={1.5}>
-                <Icon as={TbZoomIn} boxSize={4} color={mutedText} />
-                <Text fontSize="sm" textAlign="right">
-                  {t.focalLength} (mm)
-                </Text>
-              </Flex>
-              <Text display={{ base: "block", xl: "none" }} fontSize="xs" color={mutedText}>
-                {Math.round(focalLengthInMillimeters)} mm
-              </Text>
-            </Flex>
-            <Box flexGrow={1} px={{ base: 3, md: 0 }} pb={{ base: 4, md: 0 }}>
-              <Slider focusThumbOnChange={false}
-                aria-label="focal length"
-                colorScheme="blue"
-                value={focalLengthInMillimeters}
-                onChange={(val: number) => changeFocal(val)}
-                min={focalMin}
-                max={focalMax}
-                isDisabled={isPrime}
-                step={1}
-              >
-                {thinMarks(focalMarks, (v) => v, focalMin, focalMax, markGap)
-                  .map((val) => (
-                  <SliderMark key={val} value={val} {...labelStyles}>
-                    {val}
-                  </SliderMark>
-                ))}
-                <SliderTrack>
-                  <SliderFilledTrack />
-                </SliderTrack>
-                <SliderThumb />
-              </Slider>
-            </Box>
-          </Flex>
-          <Flex gap={2} mt={2}>
-            <Box w="20%" display={{ base: "none", md: "block" }}></Box>
-            <Box flexGrow={1}>
-              <Flex justify="space-between" align="center">
-                <img src={Fisheye} alt="Fisheye lens" style={{ height: 50 }} />
-                {sensor !== "35mm (full frame)" && (
-                  <Text fontSize="xs" color={mutedText}>
-                    {fill(t.fullFrameEq, equivalentFocalLength)}
-                  </Text>
-                )}
-                <img
-                  src={Telephoto}
-                  alt="100-400 lens"
-                  style={{ height: 50 }}
-                />
-              </Flex>
-            </Box>
-          </Flex>
-        </Box>
-
-        {/* Aperture */}
-        <Box pt={6}>
-          <Flex gap={2} align={{ base: "stretch", md: "center" }} direction={{ base: "column", md: "row" }}>
-            <Flex w={{ base: "100%", md: "20%" }} justify={{ base: "space-between", md: "flex-end" }} align="center" gap={1.5} direction={{ base: "row", md: "column" }}>
-              <Flex align="center" gap={1.5}>
-                <Icon as={TbAperture} boxSize={4} color={mutedText} />
-                <Text fontSize="sm">{t.aperture}</Text>
-              </Flex>
-              <Text display={{ base: "block", xl: "none" }} fontSize="xs" color={mutedText}>
-                f/{aperture.toFixed(1)}
-              </Text>
-            </Flex>
-            <Box flexGrow={1} px={{ base: 3, md: 0 }} pb={{ base: 4, md: 0 }}>
-              <Slider focusThumbOnChange={false}
-                aria-label="aperture"
-                colorScheme="blue"
-                value={aperture}
-                onChange={(val: number) => setAperture(val)}
-                isDisabled={!!lens?.fixedAperture}
-                min={apertureMin}
-                max={22}
-                step={0.1}
-              >
-                {thinMarks([0.8, 1.4, 1.8, 2.8, 4, 5.6, 8, 11, 16, 22], (v) => v, apertureMin, 22, markGap).map((val) => (
-                  <SliderMark key={val} value={val} {...labelStyles}>
-                    {val}
-                  </SliderMark>
-                ))}
-                <SliderTrack>
-                  <SliderFilledTrack />
-                </SliderTrack>
-                <SliderThumb />
-              </Slider>
-            </Box>
-          </Flex>
-          {hasDiffractionRisk && (
-            <Flex mt={2} justify="flex-start" pl="calc(20% + 8px)">
-              <Badge
-                colorScheme="orange"
-                variant="subtle"
-                px={2}
-                py={0.5}
-                fontSize="xs"
-                rounded="md"
-              >
-                {fill(t.diffraction, diffractionLimitFStop.toFixed(1))}
-              </Badge>
-            </Flex>
-          )}
-        </Box>
-
-        {/* Sensor + Subject */}
-        <Box pt={6}>
-          {isCustomSensor && (
-  <Box mt={2}>
-    <Flex gap={2} align="center" mb={1}>
-      <Text fontSize="xs" w="80px" color={mutedText}>{t.width}</Text>
-      <input
-        type="number"
-        value={customSensorWidth}
-        onChange={(e) => setCustomSensorWidth(Number(e.target.value))}
-        style={{ width: 70, padding: "2px 6px", borderRadius: 6, border: "1px solid #ccc" }}
-      />
-    </Flex>
-    <Flex gap={2} align="center" mb={1}>
-      <Text fontSize="xs" w="80px" color={mutedText}>{t.height}</Text>
-      <input
-        type="number"
-        value={customSensorHeight}
-        onChange={(e) => setCustomSensorHeight(Number(e.target.value))}
-        style={{ width: 70, padding: "2px 6px", borderRadius: 6, border: "1px solid #ccc" }}
-      />
-    </Flex>
-  </Box>
-)}<Flex gap={3} direction={{ base: "column", md: "row" }}>
-            <Flex gap={2} width={{ base: "100%", md: "50%" }}>
-              <Flex
-                w={{ base: "72px", md: "20%" }}
-                mt={2}
-                justify="flex-end"
-                align="center"
-                gap={1.5}
-                flexShrink={0}
-              >
-                <Icon as={FiCamera} boxSize={4} color={mutedText} />
-                <Text fontSize="sm" textAlign="right">
-                  {t.sensor}
-                </Text>
-              </Flex>
-              <Box flexGrow={1}>
+              </Field>
+              <Field label={t.sensor} icon={TbSquare}>
                 <Select
-                  bg={nativeSelectStyles.bg}
-                  color={nativeSelectStyles.color}
-                  borderColor={nativeSelectStyles.borderColor}
-                  iconColor={nativeSelectStyles.iconColor}
-                  _hover={nativeSelectStyles._hover}
-                  _focus={nativeSelectStyles._focus}
-                  _active={nativeSelectStyles._active}
-                  sx={nativeSelectStyles.sx}
+                  {...sel}
+                  aria-label={t.sensor}
                   value={sensor}
-                  placeholder={t.sensor}
                   onChange={(evt) => {
-                    if (!evt?.target?.value) {
-                      return;
-                    }
-                    setSensor(evt?.target?.value);
+                    if (!evt?.target?.value) return;
+                    setSensor(evt.target.value);
                     resetGear();
                   }}
                 >
@@ -1210,41 +956,29 @@ const cropFactor = isCustomSensor
                   ))}
                   <option value="Custom">{sensorName("Custom")}</option>
                 </Select>
-              </Box>
-            </Flex>
-
-            <Flex gap={2} width={{ base: "100%", md: "50%" }}>
-              <Flex
-                w={{ base: "72px", md: "20%" }}
-                mt={2}
-                justify="flex-end"
-                align="center"
-                gap={1.5}
-                flexShrink={0}
-              >
-                <Icon as={TbUser} boxSize={4} color={mutedText} />
-                <Text fontSize="sm" textAlign="right">
-                  {t.subject}
-                </Text>
-              </Flex>
-              <Box flexGrow={1}>
+                {isCustomSensor && (
+                  <Flex gap={3} mt={2}>
+                    {[
+                      { l: t.width, v: customSensorWidth, set: setCustomSensorWidth },
+                      { l: t.height, v: customSensorHeight, set: setCustomSensorHeight },
+                    ].map(({ l, v, set }) => (
+                      <Flex key={l} align="center" gap={2} flex="1">
+                        <Text fontSize="xs" color={mutedText}>
+                          {l}
+                        </Text>
+                        <Input size="sm" type="number" rounded="md" value={v} onChange={(e) => set(Number(e.target.value))} />
+                      </Flex>
+                    ))}
+                  </Flex>
+                )}
+              </Field>
+              <Field label={t.subject} icon={TbUser}>
                 <Select
-                  bg={nativeSelectStyles.bg}
-                  color={nativeSelectStyles.color}
-                  borderColor={nativeSelectStyles.borderColor}
-                  iconColor={nativeSelectStyles.iconColor}
-                  _hover={nativeSelectStyles._hover}
-                  _focus={nativeSelectStyles._focus}
-                  _active={nativeSelectStyles._active}
-                  sx={nativeSelectStyles.sx}
+                  {...sel}
+                  aria-label={t.subject}
                   value={subject}
-                  placeholder={t.subject}
                   onChange={(evt) => {
-                    if (
-                      SUBJECTS[evt?.target?.value as keyof typeof SUBJECTS]
-                    ) {
-                      setSubject(evt?.target?.value);
-                    }
+                    if (SUBJECTS[evt?.target?.value as keyof typeof SUBJECTS]) setSubject(evt.target.value);
                   }}
                 >
                   {Object.entries(SUBJECTS).map(([key]) => (
@@ -1253,326 +987,384 @@ const cropFactor = isCustomSensor
                     </option>
                   ))}
                 </Select>
+              </Field>
+            </SimpleGrid>
+            {lens && (
+              <Badge mt={3} colorScheme="blue" variant="subtle" px={2} py={1} fontSize="xs" rounded="md" textTransform="none" whiteSpace="normal">
+                {lens.maker} · {isPrime ? `${lens.minFocal} mm` : `${lens.minFocal}–${lens.maxFocal} mm`} ·{" "}
+                {lens.apertureWide === lens.apertureTele ? `f/${lens.apertureWide}` : `f/${lens.apertureWide}–${lens.apertureTele}`}
+                {camera ? ` · ${camera.brand} ${camera.model}` : ""}
+              </Badge>
+            )}
+          </Panel>
+
+          {/* Focus & framing */}
+          <Panel title={t.panelOptics} icon={TbAperture}>
+            <SimpleGrid columns={{ base: 1, xl: 2 }} spacingX={8} spacingY={3}>
+              <Field label={t.distance} icon={TbRuler} value={convertUnits(distanceToSubjectInInches, 1)}>
+                {renderSlider({
+                  label: t.distance,
+                  value: distanceToSubjectInInches,
+                  onChange: setDistanceToSubjectInInches,
+                  min: 10,
+                  max: 400,
+                  step: 1,
+                  marks: thinMarks(distanceMarks, (m) => m.value, 10, 400, markGap),
+                })}
+              </Field>
+              <Field label={t.cameraHeight} icon={TbArrowsVertical} value={convertUnits(cameraHeightInInches, 1)}>
+                {renderSlider({
+                  label: t.cameraHeight,
+                  value: cameraHeightInInches,
+                  onChange: setCameraHeightInInches,
+                  min: CAMERA_HEIGHT_MIN,
+                  max: CAMERA_HEIGHT_MAX,
+                  step: 1,
+                  marks: thinMarks(cameraHeightMarks, (m) => m.value, CAMERA_HEIGHT_MIN, CAMERA_HEIGHT_MAX, markGap),
+                })}
+              </Field>
+              <Field
+                label={t.focalLength}
+                icon={TbZoomIn}
+                value={`${Math.round(focalLengthInMillimeters)} mm`}
+                hint={
+                  sensor !== "35mm (full frame)" ? (
+                    <Text fontSize="xs" color={mutedText}>
+                      {fill(t.fullFrameEq, equivalentFocalLength)}
+                    </Text>
+                  ) : undefined
+                }
+              >
+                <Flex align="flex-start" gap={3}>
+                  <Image src={Fisheye} alt="Wide-angle lens" h="30px" mt="-6px" flexShrink={0} opacity={0.9} />
+                  <Box flex="1" minW={0}>
+                    {renderSlider({
+                      label: t.focalLength,
+                      value: focalLengthInMillimeters,
+                      onChange: changeFocal,
+                      min: focalMin,
+                      max: focalMax,
+                      step: 1,
+                      disabled: isPrime,
+                      marks: thinMarks(focalMarks, (v) => v, focalMin, focalMax, markGap).map((v) => ({ value: v, label: String(v) })),
+                    })}
+                  </Box>
+                  <Image src={Telephoto} alt="Telephoto lens" h="30px" mt="-6px" flexShrink={0} opacity={0.9} />
+                </Flex>
+              </Field>
+              <Field
+                label={t.aperture}
+                icon={TbAperture}
+                value={`f/${aperture.toFixed(1)}`}
+                hint={hasDiffractionRisk ? warn(fill(t.diffraction, diffractionLimitFStop.toFixed(1))) : undefined}
+              >
+                {renderSlider({
+                  label: t.aperture,
+                  value: aperture,
+                  onChange: setAperture,
+                  min: apertureMin,
+                  max: 22,
+                  step: 0.1,
+                  disabled: !!lens?.fixedAperture,
+                  marks: thinMarks([0.8, 1.4, 1.8, 2.8, 4, 5.6, 8, 11, 16, 22], (v) => v, apertureMin, 22, markGap).map((v) => ({ value: v, label: String(v) })),
+                })}
+              </Field>
+            </SimpleGrid>
+          </Panel>
+
+          {/* Quick presets */}
+          <Panel title={t.presets} icon={TbBolt}>
+            <Wrap spacing={2}>
+              {COMMON_SETUPS.map((setup) => (
+                <WrapItem key={setup.name}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    rounded="full"
+                    fontWeight="medium"
+                    onClick={() => {
+                      setFocalLengthInMillimeters(setup.focalLength);
+                      setAperture(setup.aperture);
+                      setSensor(setup.sensor);
+                      setDistanceToSubjectInInches(setup.idealDistance);
+                      resetGear();
+                    }}
+                  >
+                    {setup.name}
+                  </Button>
+                </WrapItem>
+              ))}
+            </Wrap>
+          </Panel>
+        </Stack>
+
+        {/* ── Right: monitor and camera settings ── */}
+        <Stack
+          w={{ base: "100%", lg: "420px" }}
+          flexShrink={0}
+          spacing={{ base: 3, md: 5 }}
+          order={{ base: -1, lg: 0 }}
+        >
+          <Panel p={{ base: 3, md: 4 }}>
+            {floating ? (
+              <Flex align="center" justify="space-between" gap={3} border="1px dashed" borderColor={borderColor} rounded="xl" px={3} py={3}>
+                <Text fontSize="sm" color={mutedText}>
+                  {t.previewFloating}
+                </Text>
+                <Button size="sm" variant="outline" flexShrink={0} leftIcon={<TbPictureInPictureOff />} onClick={() => setFloating(false)}>
+                  {t.dockPreview}
+                </Button>
+              </Flex>
+            ) : (
+              renderPreview(false)
+            )}
+          </Panel>
+          {floating && (
+            <FloatingPanel
+              title={t.monitor}
+              onDock={() => setFloating(false)}
+              labels={{ dock: t.dockPreview, bigger: t.biggerPreview, smaller: t.smallerPreview, move: t.moveWindow }}
+            >
+              {renderPreview(true)}
+            </FloatingPanel>
+          )}
+
+          {/* Camera position */}
+          <Panel
+            title={t.cameraPosition}
+            icon={TbArrowsHorizontal}
+            action={
+              <Button
+                size="xs"
+                variant="ghost"
+                leftIcon={<TbFocusCentered />}
+                onClick={() => {
+                  setCameraOffsetInches(0);
+                  setCameraHeightInInches(CAMERA_HEIGHT_DEFAULT);
+                }}
+              >
+                {t.centre}
+              </Button>
+            }
+          >
+            <Flex gap={4} align="center">
+              <Joystick
+                label={t.cameraPosition}
+                onMove={(x, dt) => {
+                  // left/right only; squared response gives fine control
+                  const frameH = (distanceToSubjectInInches * sensorHeight) / focalLengthInMillimeters;
+                  const v = clamp(frameH * JOYSTICK_FRAMES_PER_SEC, 2, 60) * Math.abs(x) * dt;
+                  moveCamera(x * v, 0);
+                }}
+              />
+              <Box flex="1" minW={0}>
+                <Flex gap={4} fontSize="sm" fontWeight="semibold" sx={{ fontVariantNumeric: "tabular-nums" }}>
+                  <Text>
+                    ↔{" "}
+                    {Math.round(cameraOffsetInches) === 0
+                      ? "0"
+                      : `${convertUnits(Math.abs(cameraOffsetInches), 0)} ${cameraOffsetInches < 0 ? t.left : t.right}`}
+                  </Text>
+                  <Text>↕ {convertUnits(cameraHeightInInches, 0)}</Text>
+                </Flex>
+                <Text fontSize="xs" color={mutedText} mt={1}>
+                  {t.panHint}
+                </Text>
               </Box>
             </Flex>
-          </Flex>
-        </Box>
+          </Panel>
 
-        <Divider mt={6} borderColor={borderColor} />
-
-        {/* Quick Presets */}
-        <Box pt={4} pb={2}>
-          <Text
-            fontSize="xs"
-            fontWeight="semibold"
-            color={mutedText}
-            textAlign="center"
-            textTransform="uppercase"
-            letterSpacing="wider"
-            mb={3}
-          >
-            {t.presets}
-          </Text>
-          <Wrap justify="center" spacing={2}>
-            {COMMON_SETUPS.map((setup) => (
-              <WrapItem key={setup.name}>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  colorScheme="blue"
-                  onClick={() => {
-                    setFocalLengthInMillimeters(setup.focalLength);
-                    setAperture(setup.aperture);
-                    setSensor(setup.sensor);
-                    setDistanceToSubjectInInches(setup.idealDistance);
-                    resetGear();
-                  }}
-                >
-                  {setup.name}
-                </Button>
-              </WrapItem>
-            ))}
-          </Wrap>
-        </Box>
-
-        <BackdropGallery
-          isOpen={backdropsOpen}
-          onClose={() => setBackdropsOpen(false)}
-          scenes={SCENES}
-          current={sceneId}
-          onPick={selectScene}
-          names={t.scenes}
-          labels={{ title: t.backdrops, close: t.close }}
-        />
-        <PhotoGallery
-          isOpen={galleryOpen}
-          onClose={() => setGalleryOpen(false)}
-          photos={photos}
-          onOpen={setViewerIndex}
-          labels={photoLabels}
-        />
-        <PhotoViewer
-          photos={photos}
-          index={viewerIndex}
-          onIndex={setViewerIndex}
-          onClose={() => setViewerIndex(null)}
-          onDelete={removePhoto}
-          labels={photoLabels}
-          locale={lang}
-        />
-
-      </Box>
-      </Box>
-      <Box
-        w={{ base: "100%", lg: "420px" }}
-        flexShrink={0}
-        px={{ base: 6, lg: 4 }}
-        pt={{ base: 4, lg: 6 }}
-        pb={4}
-        position={{ base: "static", lg: "sticky" }}
-        top={0}
-        order={{ base: -1, lg: 0 }}
-      >
-        {floating ? (
-          <Flex
-            align="center"
-            justify="space-between"
-            gap={3}
-            bg={cardBg}
-            border="1px dashed"
-            borderColor={borderColor}
-            rounded="lg"
-            px={3}
-            py={2}
-          >
-            <Text fontSize="sm" color={mutedText}>
-              {t.previewFloating}
-            </Text>
-            <Button
-              size="sm"
-              variant="outline"
-              flexShrink={0}
-              leftIcon={<TbPictureInPictureOff />}
-              onClick={() => setFloating(false)}
-            >
-              {t.dockPreview}
-            </Button>
-          </Flex>
-        ) : (
-          renderPreview(false)
-        )}
-        {floating && (
-          <FloatingPanel
-            title={t.monitor}
-            onDock={() => setFloating(false)}
-            labels={{
-              dock: t.dockPreview,
-              bigger: t.biggerPreview,
-              smaller: t.smallerPreview,
-              move: t.moveWindow,
-            }}
-          >
-            {renderPreview(true)}
-          </FloatingPanel>
-        )}
-
-        {/* Camera position joystick */}
-        <Flex mt={4} gap={4} align="center" bg={cardBg} border="1px" borderColor={borderColor} rounded="lg" p={3}>
-          <Joystick
-            label={t.cameraPosition}
-            onMove={(x, dt) => {
-              // left/right only; squared response gives fine control
-              const frameH =
-                (distanceToSubjectInInches * sensorHeight) /
-                focalLengthInMillimeters;
-              const v =
-                clamp(frameH * JOYSTICK_FRAMES_PER_SEC, 2, 60) *
-                Math.abs(x) *
-                dt;
-              moveCamera(x * v, 0);
-            }}
-          />
-          <Box flex="1" minW={0}>
-            <Text fontSize="xs" fontWeight="semibold" color={mutedText} textTransform="uppercase" letterSpacing="wider" mb={1}>
-              {t.cameraPosition}
-            </Text>
-            <Text fontSize="sm">
-              ↔{" "}
-              {Math.round(cameraOffsetInches) === 0
-                ? "0"
-                : `${convertUnits(Math.abs(cameraOffsetInches), 0)} ${
-                    cameraOffsetInches < 0 ? t.left : t.right
-                  }`}
-            </Text>
-            <Text fontSize="sm">
-              ↕ {convertUnits(cameraHeightInInches, 0)}
-            </Text>
-            <Text fontSize="xs" color={mutedText} mt={1}>
-              {t.panHint}
-            </Text>
-            <Button
-              size="xs"
-              variant="outline"
-              mt={2}
-              onClick={() => {
-                setCameraOffsetInches(0);
-                setCameraHeightInInches(CAMERA_HEIGHT_DEFAULT);
-              }}
-            >
-              {t.centre}
-            </Button>
-          </Box>
-        </Flex>
-
-        {/* Light & exposure controls */}
-        <Box mt={4} bg={cardBg} border="1px" borderColor={borderColor} rounded="lg" p={3}>
-          <Text fontSize="xs" fontWeight="semibold" color={mutedText} textTransform="uppercase" letterSpacing="wider" mb={2}>
-            {t.light}
-          </Text>
-          <Text fontSize="sm" mb={1}>{t.lightScene}</Text>
-          <Select size="sm" value={sceneId} onChange={(e) => selectScene(e.target.value)}
-            bg={nativeSelectStyles.bg} color={nativeSelectStyles.color} borderColor={nativeSelectStyles.borderColor} iconColor={nativeSelectStyles.iconColor} sx={nativeSelectStyles.sx}>
-            {SCENES.map((sc) => (
-              <option key={sc.id} value={sc.id}>{t.scenes[sc.id]}</option>
-            ))}
-          </Select>
-
-          <Flex justify="space-between" mt={3}>
-            <Text fontSize="sm">{t.lightIntensity}</Text>
-            <Text fontSize="sm" color={mutedText}>{lightBoost > 0 ? "+" : ""}{lightBoost.toFixed(1)} EV</Text>
-          </Flex>
-          <Slider focusThumbOnChange={false} aria-label={t.lightIntensity} value={lightBoost} min={-4} max={4} step={0.1} onChange={setLightBoost} colorScheme="yellow">
-            <SliderTrack><SliderFilledTrack /></SliderTrack>
-            <SliderThumb />
-          </Slider>
-
-          <Flex justify="space-between" mt={2}>
-            <Text fontSize="sm">{t.lightColor}</Text>
-            <Text fontSize="sm" color={mutedText}>{lightK} K</Text>
-          </Flex>
-          <Slider focusThumbOnChange={false} aria-label={t.lightColor} value={lightK} min={2000} max={10000} step={100} onChange={setLightK}>
-            <SliderTrack bgGradient="linear(to-r, #ff8a2a, #ffd9a0, #ffffff, #cfe0ff, #8fb4ff)" h="6px">
-              <SliderFilledTrack bg="transparent" />
-            </SliderTrack>
-            <SliderThumb />
-          </Slider>
-
-          <Divider my={3} borderColor={borderColor} />
-          <Text fontSize="xs" fontWeight="semibold" color={mutedText} textTransform="uppercase" letterSpacing="wider" mb={2}>
-            {t.cameraSettings}
-          </Text>
-          <RadioGroup value={expMode} onChange={(v) => setExpMode(v as "M" | "A")}>
-            <Stack direction="row" spacing={4}>
-              <Radio value="M" size="sm">{t.modeM}</Radio>
-              <Radio value="A" size="sm">{t.modeA}</Radio>
-            </Stack>
-          </RadioGroup>
-          <SimpleGrid columns={2} spacing={2} mt={2}>
-            <Box>
-              <Text fontSize="xs" color={mutedText}>{t.shutter}</Text>
-              {expMode === "M" ? (
-                <Select size="sm" value={String(shutterM)} onChange={(e) => setShutterM(Number(e.target.value))}
-                  bg={nativeSelectStyles.bg} color={nativeSelectStyles.color} borderColor={nativeSelectStyles.borderColor} iconColor={nativeSelectStyles.iconColor} sx={nativeSelectStyles.sx}>
-                  {SHUTTER_SPEEDS.map((v) => (
-                    <option key={v} value={String(v)}>{formatShutter(v)}</option>
+          {/* Light */}
+          <Panel title={t.light} icon={FiSun}>
+            <Stack spacing={4}>
+              <Field label={t.lightScene}>
+                <Select size="sm" {...sel} aria-label={t.lightScene} value={sceneId} onChange={(e) => selectScene(e.target.value)}>
+                  {SCENES.map((sc) => (
+                    <option key={sc.id} value={sc.id}>
+                      {t.scenes[sc.id]}
+                    </option>
                   ))}
                 </Select>
-              ) : (
-                <Text fontSize="md" fontWeight="bold" pt={1}>{formatShutter(shutter)}</Text>
-              )}
-            </Box>
-            <Box>
-              <Text fontSize="xs" color={mutedText}>ISO</Text>
-              <Select size="sm" value={String(Math.max(iso, minIso))} onChange={(e) => setIso(Number(e.target.value))}
-                bg={nativeSelectStyles.bg} color={nativeSelectStyles.color} borderColor={nativeSelectStyles.borderColor} iconColor={nativeSelectStyles.iconColor} sx={nativeSelectStyles.sx}>
-                {[...new Set([minIso, ...ISOS.filter((v) => v >= minIso)])].map((v) => (
-                  <option key={v} value={String(v)}>{v}</option>
-                ))}
-              </Select>
-            </Box>
-          </SimpleGrid>
-          <Text fontSize="xs" color={mutedText} mt={2}>{t.profile}</Text>
-          <Select size="sm" value={isLog ? profileId : "standard"} onChange={(e) => setProfileId(e.target.value)}
-            bg={nativeSelectStyles.bg} color={nativeSelectStyles.color} borderColor={nativeSelectStyles.borderColor} iconColor={nativeSelectStyles.iconColor} sx={nativeSelectStyles.sx}>
-            <option value="standard">{t.standard}</option>
-            {logProfiles.map((p) => (
-              <option key={p.id} value={p.id}>{p.name === "Log" && !camera ? t.logGeneric : p.name}</option>
-            ))}
-          </Select>
-          {isLog && (
-            <>
-              <Checkbox size="sm" mt={2} isChecked={lutPreview} onChange={(e) => setLutPreview(e.target.checked)}>{t.lutPreview}</Checkbox>
-              <Text fontSize="xs" color={mutedText} mt={1}>{fill(t.logTip, minIso)}</Text>
-            </>
-          )}
-          <Text fontSize="xs" color={mutedText} mt={2}>{t.wb}</Text>
-          <Select size="sm" value={wbMode} onChange={(e) => setWbMode(e.target.value as WbMode)}
-            bg={nativeSelectStyles.bg} color={nativeSelectStyles.color} borderColor={nativeSelectStyles.borderColor} iconColor={nativeSelectStyles.iconColor} sx={nativeSelectStyles.sx}>
-            {WB_MODES.map((m) => (
-              <option key={m} value={m}>{t.wbModes[m]}</option>
-            ))}
-          </Select>
-          {wbMode === "kelvin" && (
-            <Box mt={2}>
-              <Flex justify="flex-end"><Text fontSize="xs" color={mutedText}>{wbManualK} K</Text></Flex>
-              <Slider focusThumbOnChange={false} aria-label={t.wb} value={wbManualK} min={2500} max={10000} step={100} onChange={setWbManualK}>
-                <SliderTrack bgGradient="linear(to-r, #8fb4ff, #cfe0ff, #ffffff, #ffd9a0, #ff8a2a)" h="6px">
-                  <SliderFilledTrack bg="transparent" />
-                </SliderTrack>
-                <SliderThumb />
-              </Slider>
-            </Box>
-          )}
+              </Field>
+              <Field label={t.lightIntensity} value={`${lightBoost > 0 ? "+" : ""}${lightBoost.toFixed(1)} EV`}>
+                <Slider focusThumbOnChange={false} aria-label={t.lightIntensity} value={lightBoost} min={-4} max={4} step={0.1} onChange={setLightBoost} colorScheme="yellow">
+                  <SliderTrack>
+                    <SliderFilledTrack />
+                  </SliderTrack>
+                  <SliderThumb />
+                </Slider>
+              </Field>
+              <Field label={t.lightColor} value={`${lightK} K`}>
+                <Slider focusThumbOnChange={false} aria-label={t.lightColor} value={lightK} min={2000} max={10000} step={100} onChange={setLightK} colorScheme="gray">
+                  <SliderTrack bgGradient="linear(to-r, #ff8a2a, #ffd9a0, #ffffff, #cfe0ff, #8fb4ff)">
+                    <SliderFilledTrack bg="transparent" />
+                  </SliderTrack>
+                  <SliderThumb />
+                </Slider>
+              </Field>
+            </Stack>
+          </Panel>
+
+          {/* Camera settings */}
+          <Panel
+            title={t.cameraSettings}
+            icon={TbAdjustmentsHorizontal}
+            action={
+              <Segmented
+                label={t.cameraSettings}
+                size="xs"
+                value={expMode}
+                options={[
+                  { value: "M", label: t.modeM },
+                  { value: "A", label: t.modeA },
+                ]}
+                onChange={(v) => setExpMode(v as "M" | "A")}
+              />
+            }
+          >
+            <Stack spacing={4}>
+              <SimpleGrid columns={2} spacing={3}>
+                <Field label={t.shutter}>
+                  {expMode === "M" ? (
+                    <Select size="sm" {...sel} aria-label={t.shutter} value={String(shutterM)} onChange={(e) => setShutterM(Number(e.target.value))}>
+                      {SHUTTER_SPEEDS.map((v) => (
+                        <option key={v} value={String(v)}>
+                          {formatShutter(v)}
+                        </option>
+                      ))}
+                    </Select>
+                  ) : (
+                    <Text fontSize="lg" fontWeight="bold" lineHeight="32px" fontFamily="mono">
+                      {formatShutter(shutter)}
+                    </Text>
+                  )}
+                </Field>
+                <Field label="ISO">
+                  <Select size="sm" {...sel} aria-label="ISO" value={String(Math.max(iso, minIso))} onChange={(e) => setIso(Number(e.target.value))}>
+                    {[...new Set([minIso, ...ISOS.filter((v) => v >= minIso)])].map((v) => (
+                      <option key={v} value={String(v)}>
+                        {v}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </SimpleGrid>
+              <Field label={t.profile} hint={isLog ? (
+                <>
+                  <Checkbox size="sm" isChecked={lutPreview} onChange={(e) => setLutPreview(e.target.checked)}>
+                    {t.lutPreview}
+                  </Checkbox>
+                  <Text fontSize="xs" color={mutedText} mt={1}>
+                    {fill(t.logTip, minIso)}
+                  </Text>
+                </>
+              ) : undefined}>
+                <Select size="sm" {...sel} aria-label={t.profile} value={isLog ? profileId : "standard"} onChange={(e) => setProfileId(e.target.value)}>
+                  <option value="standard">{t.standard}</option>
+                  {logProfiles.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name === "Log" && !camera ? t.logGeneric : p.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label={t.wb} value={wbMode === "kelvin" ? `${wbManualK} K` : undefined}>
+                <Select size="sm" {...sel} aria-label={t.wb} value={wbMode} onChange={(e) => setWbMode(e.target.value as WbMode)}>
+                  {WB_MODES.map((m) => (
+                    <option key={m} value={m}>
+                      {t.wbModes[m]}
+                    </option>
+                  ))}
+                </Select>
+                {wbMode === "kelvin" && (
+                  <Box mt={3} px={1}>
+                    <Slider focusThumbOnChange={false} aria-label={t.wb} value={wbManualK} min={2500} max={10000} step={100} onChange={setWbManualK} colorScheme="gray">
+                      <SliderTrack bgGradient="linear(to-r, #8fb4ff, #cfe0ff, #ffffff, #ffd9a0, #ff8a2a)">
+                        <SliderFilledTrack bg="transparent" />
+                      </SliderTrack>
+                      <SliderThumb />
+                    </Slider>
+                  </Box>
+                )}
+              </Field>
+              {hasShakeRisk && warn(fill(t.shake, shakeLimit))}
+            </Stack>
+          </Panel>
+
           {/* Filters */}
-          <Divider my={3} borderColor={borderColor} />
-          <Text fontSize="xs" fontWeight="semibold" color={mutedText} textTransform="uppercase" letterSpacing="wider" mb={2}>
-            {t.filters}
-          </Text>
-          <Text fontSize="xs" color={mutedText}>{t.nd}</Text>
-          <Select size="sm" value={ndId} onChange={(e) => setNdId(e.target.value)}
-            bg={nativeSelectStyles.bg} color={nativeSelectStyles.color} borderColor={nativeSelectStyles.borderColor} iconColor={nativeSelectStyles.iconColor} sx={nativeSelectStyles.sx}>
-            {ND_FILTERS.map((n) => (
-              <option key={n.id} value={n.id}>
-                {n.id === "none" ? t.none : n.id === "vnd" ? t.ndVariable : `${n.label} (${fill(t.stops, n.stops)})`}
-              </option>
-            ))}
-          </Select>
-          {ndId === "vnd" && (
-            <Box mt={2}>
-              <Flex justify="flex-end"><Text fontSize="xs" color={mutedText}>{fill(t.stops, vndStops)}</Text></Flex>
-              <Slider focusThumbOnChange={false} aria-label={t.ndVariable} value={vndStops} min={1} max={9} step={0.5} onChange={setVndStops} colorScheme="gray">
-                <SliderTrack><SliderFilledTrack /></SliderTrack>
-                <SliderThumb />
-              </Slider>
-            </Box>
-          )}
-          <Flex gap={4} mt={3} wrap="wrap">
-            <Checkbox size="sm" isChecked={cplOn} onChange={(e) => setCplOn(e.target.checked)}>{t.cpl}</Checkbox>
-            <Checkbox size="sm" isChecked={uvOn} onChange={(e) => setUvOn(e.target.checked)}>{t.uv}</Checkbox>
-          </Flex>
-          {cplOn && (
-            <Box mt={2}>
-              <Flex justify="space-between"><Text fontSize="xs" color={mutedText}>{t.cplRotation}</Text><Text fontSize="xs" color={mutedText}>{cplRot}°</Text></Flex>
-              <Slider focusThumbOnChange={false} aria-label={t.cplRotation} value={cplRot} min={0} max={90} step={1} onChange={setCplRot} colorScheme="cyan">
-                <SliderTrack><SliderFilledTrack /></SliderTrack>
-                <SliderThumb />
-              </Slider>
-            </Box>
-          )}
-          {filterStops > 0 && (
-            <Text fontSize="xs" color={mutedText} mt={2}>{fill(t.filterLoss, Math.round(filterStops * 10) / 10)}</Text>
-          )}
-
-
-          {hasShakeRisk && (
-            <Badge mt={2} colorScheme="orange" variant="subtle" fontSize="xs" whiteSpace="normal" textTransform="none" display="block" px={2} py={1} rounded="md">
-              {fill(t.shake, shakeLimit)}
-            </Badge>
-          )}
-        </Box>
-      </Box>
+          <Panel title={t.filters} icon={TbCircleHalf2}>
+            <Stack spacing={4}>
+              <Field label={t.nd} value={ndId === "vnd" ? fill(t.stops, vndStops) : undefined}>
+                <Select size="sm" {...sel} aria-label={t.nd} value={ndId} onChange={(e) => setNdId(e.target.value)}>
+                  {ND_FILTERS.map((n) => (
+                    <option key={n.id} value={n.id}>
+                      {n.id === "none" ? t.none : n.id === "vnd" ? t.ndVariable : `${n.label} (${fill(t.stops, n.stops)})`}
+                    </option>
+                  ))}
+                </Select>
+                {ndId === "vnd" && (
+                  <Box mt={3} px={1}>
+                    <Slider focusThumbOnChange={false} aria-label={t.ndVariable} value={vndStops} min={1} max={9} step={0.5} onChange={setVndStops} colorScheme="gray">
+                      <SliderTrack>
+                        <SliderFilledTrack />
+                      </SliderTrack>
+                      <SliderThumb />
+                    </Slider>
+                  </Box>
+                )}
+              </Field>
+              <Flex gap={6} wrap="wrap">
+                <Flex as="label" align="center" gap={2} fontSize="sm" cursor="pointer">
+                  <Switch size="sm" isChecked={cplOn} onChange={(e) => setCplOn(e.target.checked)} />
+                  {t.cpl}
+                </Flex>
+                <Flex as="label" align="center" gap={2} fontSize="sm" cursor="pointer">
+                  <Switch size="sm" isChecked={uvOn} onChange={(e) => setUvOn(e.target.checked)} />
+                  {t.uv}
+                </Flex>
+              </Flex>
+              {cplOn && (
+                <Field label={t.cplRotation} value={`${cplRot}°`}>
+                  <Box px={1}>
+                    <Slider focusThumbOnChange={false} aria-label={t.cplRotation} value={cplRot} min={0} max={90} step={1} onChange={setCplRot} colorScheme="cyan">
+                      <SliderTrack>
+                        <SliderFilledTrack />
+                      </SliderTrack>
+                      <SliderThumb />
+                    </Slider>
+                  </Box>
+                </Field>
+              )}
+              {filterStops > 0 && (
+                <Text fontSize="xs" color={mutedText}>
+                  {fill(t.filterLoss, Math.round(filterStops * 10) / 10)}
+                </Text>
+              )}
+            </Stack>
+          </Panel>
+        </Stack>
       </Flex>
-    </>
+
+      <BackdropGallery
+        isOpen={backdropsOpen}
+        onClose={() => setBackdropsOpen(false)}
+        scenes={SCENES}
+        current={sceneId}
+        onPick={selectScene}
+        names={t.scenes}
+        labels={{ title: t.backdrops, hint: t.backdropHint, close: t.close, groups: t.backdropGroups }}
+      />
+      <PhotoGallery isOpen={galleryOpen} onClose={() => setGalleryOpen(false)} photos={photos} onOpen={setViewerIndex} labels={photoLabels} />
+      <PhotoViewer
+        photos={photos}
+        index={viewerIndex}
+        onIndex={setViewerIndex}
+        onClose={() => setViewerIndex(null)}
+        onDelete={removePhoto}
+        labels={photoLabels}
+        locale={lang}
+      />
+    </Box>
   );
 }
 
