@@ -6,6 +6,7 @@ import {
   IconButton,
   Image,
   Modal,
+  ModalBody,
   ModalContent,
   ModalOverlay,
   SimpleGrid,
@@ -15,6 +16,7 @@ import {
 } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 import {
+  FiCamera,
   FiChevronLeft,
   FiChevronRight,
   FiDownload,
@@ -201,65 +203,146 @@ export function ShutterBar({
   );
 }
 
-/** Full-screen gallery grid of captured photos, newest first. */
+/** "Today", "Yesterday" or a date, in the viewer's language. */
+function dayLabel(ts: number, locale: string) {
+  const d = new Date(ts);
+  const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((start(new Date()) - start(d)) / 86400000);
+  if (diff >= 0 && diff < 2) {
+    try {
+      const t = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-diff, "day");
+      return t.charAt(0).toLocaleUpperCase(locale) + t.slice(1);
+    } catch {
+      /* fall through to a date */
+    }
+  }
+  return d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short", year: diff > 300 ? "numeric" : undefined });
+}
+
+/** Gallery of captured photos, newest first, grouped by day. */
 export function PhotoGallery({
   isOpen,
   onClose,
   photos,
   onOpen,
   labels,
+  locale = "en",
 }: {
   isOpen: boolean;
   onClose: () => void;
   photos: PhotoItem[];
   onOpen: (index: number) => void;
   labels: PhotoLabels;
+  locale?: string;
 }) {
-  const muted = useColorModeValue("gray.500", "gray.400");
-  const border = useColorModeValue("gray.200", "gray.700");
+  const bg = useColorModeValue("white", "gray.800");
+  const muted = useColorModeValue("#5b6b82", "gray.400");
+  const border = useColorModeValue("#dce4ef", "whiteAlpha.100");
+  const tile = useColorModeValue("#eef3fa", "whiteAlpha.100");
+  const accent = useColorModeValue("blue.500", "blue.300");
+  const accentSoft = useColorModeValue("blue.50", "rgba(74,143,245,0.14)");
+
+  // newest first, grouped by calendar day
+  const groups: { label: string; items: { p: PhotoItem; index: number }[] }[] = [];
+  for (let index = photos.length - 1; index >= 0; index--) {
+    const p = photos[index];
+    const label = dayLabel(p.createdAt, locale);
+    const last = groups[groups.length - 1];
+    if (last && last.label === label) last.items.push({ p, index });
+    else groups.push({ label, items: [{ p, index }] });
+  }
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="full" motionPreset="slideInBottom">
-      <ModalOverlay />
-      <ModalContent m={0} rounded={0}>
-        <Flex direction="column" h="100dvh">
-          <Flex align="center" justify="space-between" px={3} py={2} borderBottom="1px" borderColor={border}>
-            <Box w="40px" />
-            <Text fontWeight="semibold">
-              {labels.gallery} {photos.length > 0 && `(${photos.length})`}
-            </Text>
-            <IconButton aria-label={labels.close} icon={<FiX />} variant="ghost" onClick={onClose} />
+    <Modal isOpen={isOpen} onClose={onClose} size={{ base: "full", md: "5xl" }} motionPreset="slideInBottom" scrollBehavior="inside">
+      <ModalOverlay backdropFilter="blur(2px)" />
+      <ModalContent m={{ base: 0, md: "auto" }} rounded={{ base: 0, md: "2xl" }} overflow="hidden" bg={bg} maxH={{ md: "85vh" }}>
+        <Flex align="center" gap={3} px={{ base: 4, md: 5 }} py={3} borderBottom="1px" borderColor={border}>
+          <Flex align="center" justify="center" boxSize={8} rounded="lg" bg="blue.500" color="white" flexShrink={0}>
+            <FiImage size={16} />
           </Flex>
-          <Box flex="1" minH={0} overflowY="auto" p={{ base: 1, md: 3 }}>
-            {photos.length === 0 ? (
-              <Flex direction="column" align="center" justify="center" gap={2} h="100%" color={muted} textAlign="center" px={6}>
-                <FiImage size={32} />
-                <Text fontSize="sm">{labels.noPhotos}</Text>
+          <Text flex="1" minW={0} fontWeight="bold" fontSize="lg" noOfLines={1}>
+            {labels.gallery}
+          </Text>
+          {photos.length > 0 && (
+            <Text fontSize="sm" fontWeight="semibold" color={accent} bg={accentSoft} px={2.5} py={0.5} rounded="full">
+              {photos.length}
+            </Text>
+          )}
+          <IconButton aria-label={labels.close} icon={<FiX />} variant="ghost" rounded="full" onClick={onClose} />
+        </Flex>
+        <ModalBody px={{ base: 3, md: 5 }} py={4}>
+          {photos.length === 0 ? (
+            <Flex direction="column" align="center" justify="center" gap={3} minH={{ base: "60vh", md: "320px" }} textAlign="center" px={6}>
+              <Flex align="center" justify="center" boxSize={16} rounded="full" bg={accentSoft} color={accent}>
+                <FiCamera size={28} />
               </Flex>
-            ) : (
-              <SimpleGrid columns={{ base: 3, md: 4, lg: 6 }} spacing={{ base: 1, md: 2 }}>
-                {[...photos].reverse().map((p) => {
-                  const index = photos.indexOf(p);
-                  return (
+              <Text fontWeight="semibold">{labels.photos}</Text>
+              <Text fontSize="sm" color={muted} maxW="34ch">
+                {labels.noPhotos}
+              </Text>
+            </Flex>
+          ) : (
+            groups.map((g) => (
+              <Box key={g.label} mb={5} _last={{ mb: 1 }}>
+                <Flex align="center" gap={2} mb={2.5}>
+                  <Text fontSize="sm" fontWeight="bold">
+                    {g.label}
+                  </Text>
+                  <Text fontSize="xs" color={muted}>
+                    {g.items.length}
+                  </Text>
+                </Flex>
+                <SimpleGrid columns={{ base: 2, sm: 3, lg: 4 }} spacing={{ base: 2, md: 3 }}>
+                  {g.items.map(({ p, index }) => (
                     <Box
                       key={p.id}
                       as="button"
                       onClick={() => onOpen(index)}
-                      aria-label={new Date(p.createdAt).toLocaleString()}
-                      rounded={{ base: 0, md: "md" }}
+                      aria-label={new Date(p.createdAt).toLocaleString(locale)}
+                      position="relative"
+                      rounded="xl"
                       overflow="hidden"
-                      bg="black"
+                      bg={tile}
+                      border="1px solid"
+                      borderColor={border}
+                      textAlign="left"
                       style={{ aspectRatio: "3 / 2" }}
-                      _hover={{ opacity: 0.85 }}
-                      _focusVisible={{ outline: "2px solid", outlineColor: "blue.400" }}
+                      transition="transform 140ms ease, box-shadow 140ms ease"
+                      _hover={{ transform: "translateY(-2px)", boxShadow: "0 6px 16px rgba(15,23,42,0.18)" }}
+                      _focusVisible={{ outline: "2px solid", outlineColor: "blue.400", outlineOffset: "2px" }}
                     >
-                      <Image src={p.url} alt="" w="100%" h="100%" objectFit="cover" />
+                      <Image src={p.url} alt="" w="100%" h="100%" objectFit="cover" loading="lazy" />
+                      <Flex
+                        position="absolute"
+                        insetX={0}
+                        bottom={0}
+                        px={2.5}
+                        pt={6}
+                        pb={1.5}
+                        align="flex-end"
+                        justify="space-between"
+                        gap={2}
+                        color="white"
+                        bgGradient="linear(to-t, blackAlpha.700, transparent)"
+                        fontSize="11px"
+                        fontWeight="semibold"
+                        textShadow="0 1px 2px rgba(0,0,0,0.6)"
+                        sx={{ fontVariantNumeric: "tabular-nums" }}
+                      >
+                        <Text noOfLines={1}>
+                          {p.meta.focalLength} mm · f/{p.meta.aperture.toFixed(1)} · {p.meta.shutter}
+                        </Text>
+                        <Text flexShrink={0} opacity={0.85} display={{ base: "none", sm: "block" }}>
+                          {new Date(p.createdAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
+                        </Text>
+                      </Flex>
                     </Box>
-                  );
-                })}
-              </SimpleGrid>
-            )}
-          </Box>
-        </Flex>
+                  ))}
+                </SimpleGrid>
+              </Box>
+            ))
+          )}
+        </ModalBody>
       </ModalContent>
     </Modal>
   );
@@ -309,7 +392,7 @@ export function PhotoViewer({
   return (
     <Modal isOpen={open} onClose={onClose} size="full" motionPreset="scale">
       <ModalOverlay bg="blackAlpha.900" />
-      <ModalContent bg="black" color="white" m={0} rounded={0}>
+      <ModalContent bg="#05080f" color="white" m={0} rounded={0}>
         {photo && (
           <Flex direction="column" h="100dvh">
             <Flex align="center" justify="space-between" px={3} py={2} gap={2}>
@@ -382,14 +465,57 @@ export function PhotoViewer({
               )}
             </Flex>
 
-            <Box px={4} py={3} textAlign="center">
-              <Text fontSize="sm" fontFamily="ui-monospace, Menlo, monospace">
-                {metaLine(photo)}
-              </Text>
+            <Box px={4} pt={3} pb={4} textAlign="center">
+              <Flex justify="center" gap={1.5} wrap="wrap">
+                {[`${photo.meta.focalLength} mm`, `f/${photo.meta.aperture.toFixed(1)}`, photo.meta.shutter, `ISO ${photo.meta.iso}`, photo.meta.distance]
+                  .filter(Boolean)
+                  .map((v) => (
+                    <Text
+                      key={v}
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      px={2.5}
+                      py={1}
+                      rounded="full"
+                      bg="whiteAlpha.150"
+                      border="1px solid"
+                      borderColor="whiteAlpha.200"
+                      sx={{ fontVariantNumeric: "tabular-nums" }}
+                    >
+                      {v}
+                    </Text>
+                  ))}
+              </Flex>
               {photo.meta.gear && (
-                <Text fontSize="xs" color="whiteAlpha.700" mt={1}>
+                <Text fontSize="xs" color="whiteAlpha.700" mt={2}>
                   {photo.meta.gear}
                 </Text>
+              )}
+              {photos.length > 1 && (
+                <Flex gap={1.5} mt={3} overflowX="auto" justify={{ base: "flex-start", md: "center" }} pb={1} sx={{ scrollbarWidth: "none" }}>
+                  {photos.map((p, j) => (
+                    <Box
+                      key={p.id}
+                      as="button"
+                      aria-label={`${j + 1} / ${photos.length}`}
+                      aria-current={j === i}
+                      onClick={() => onIndex(j)}
+                      flexShrink={0}
+                      w="52px"
+                      h="36px"
+                      rounded="md"
+                      overflow="hidden"
+                      border="2px solid"
+                      borderColor={j === i ? "blue.400" : "transparent"}
+                      opacity={j === i ? 1 : 0.55}
+                      transition="opacity 120ms ease"
+                      _hover={{ opacity: 1 }}
+                      ref={j === i ? (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest", inline: "center" }) : undefined}
+                    >
+                      <Image src={p.url} alt="" w="100%" h="100%" objectFit="cover" draggable={false} />
+                    </Box>
+                  ))}
+                </Flex>
               )}
               <Flex justify="center" gap={3} mt={3} wrap="wrap">
                 <Button
