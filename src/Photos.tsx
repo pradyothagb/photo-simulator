@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  AlertDialog,
+  AlertDialogBody,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogOverlay,
   Box,
   Button,
   Flex,
@@ -38,6 +44,10 @@ export type PhotoLabels = {
   noPhotos: string;
   deletePhoto: string;
   confirmDelete: string;
+  deleteAll: string;
+  deleteAllTitle: string;
+  deleteAllBody: string;
+  cancel: string;
   download: string;
   close: string;
   previous: string;
@@ -225,6 +235,7 @@ export function PhotoGallery({
   onClose,
   photos,
   onOpen,
+  onDeleteAll,
   labels,
   locale = "en",
 }: {
@@ -232,6 +243,7 @@ export function PhotoGallery({
   onClose: () => void;
   photos: PhotoItem[];
   onOpen: (index: number) => void;
+  onDeleteAll: () => void;
   labels: PhotoLabels;
   locale?: string;
 }) {
@@ -241,6 +253,8 @@ export function PhotoGallery({
   const tile = useColorModeValue("#eef3fa", "whiteAlpha.100");
   const accent = useColorModeValue("blue.500", "blue.300");
   const accentSoft = useColorModeValue("blue.50", "rgba(74,143,245,0.14)");
+  const [askDeleteAll, setAskDeleteAll] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   // newest first, grouped by calendar day
   const groups: { label: string; items: { p: PhotoItem; index: number }[] }[] = [];
@@ -268,8 +282,55 @@ export function PhotoGallery({
               {photos.length}
             </Text>
           )}
+          {photos.length > 0 && (
+            <Tooltip label={labels.deleteAll}>
+              <Button
+                aria-label={labels.deleteAll}
+                size="sm"
+                variant="ghost"
+                colorScheme="red"
+                leftIcon={<FiTrash2 />}
+                iconSpacing={{ base: 0, sm: 2 }}
+                onClick={() => setAskDeleteAll(true)}
+              >
+                <Box as="span" display={{ base: "none", sm: "inline" }}>
+                  {labels.deleteAll}
+                </Box>
+              </Button>
+            </Tooltip>
+          )}
           <IconButton aria-label={labels.close} icon={<FiX />} variant="ghost" rounded="full" onClick={onClose} />
         </Flex>
+        <AlertDialog isOpen={askDeleteAll} leastDestructiveRef={cancelRef} onClose={() => setAskDeleteAll(false)} isCentered>
+          <AlertDialogOverlay>
+            <AlertDialogContent mx={4} rounded="2xl">
+              <AlertDialogHeader display="flex" alignItems="center" gap={3} fontSize="lg" pb={2}>
+                <Flex align="center" justify="center" boxSize={9} rounded="full" bg="red.50" color="red.500" flexShrink={0} _dark={{ bg: "rgba(245,101,101,0.15)", color: "red.300" }}>
+                  <FiTrash2 size={17} />
+                </Flex>
+                {labels.deleteAllTitle}
+              </AlertDialogHeader>
+              <AlertDialogBody fontSize="sm" color={muted}>
+                {labels.deleteAllBody.replace("{x}", String(photos.length))}
+              </AlertDialogBody>
+              <AlertDialogFooter gap={2}>
+                <Button ref={cancelRef} variant="ghost" onClick={() => setAskDeleteAll(false)}>
+                  {labels.cancel}
+                </Button>
+                <Button
+                  colorScheme="red"
+                  leftIcon={<FiTrash2 />}
+                  onClick={() => {
+                    setAskDeleteAll(false);
+                    onDeleteAll();
+                  }}
+                >
+                  {labels.deleteAll}
+                </Button>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialogOverlay>
+        </AlertDialog>
         <ModalBody px={{ base: 3, md: 5 }} py={4}>
           {photos.length === 0 ? (
             <Flex direction="column" align="center" justify="center" gap={3} minH={{ base: "60vh", md: "320px" }} textAlign="center" px={6}>

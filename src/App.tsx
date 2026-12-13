@@ -552,6 +552,10 @@ const cropFactor = isCustomSensor
     noPhotos: t.noPhotos,
     deletePhoto: t.deletePhoto,
     confirmDelete: t.confirmDelete,
+    deleteAll: t.deleteAll,
+    deleteAllTitle: t.deleteAllTitle,
+    deleteAllBody: t.deleteAllBody,
+    cancel: t.cancel,
     download: t.download,
     close: t.close,
     previous: t.previous,
@@ -600,6 +604,15 @@ const cropFactor = isCustomSensor
     setPhotos(rest);
     setViewerIndex(rest.length ? Math.min(idx, rest.length - 1) : null);
     void deletePhoto(id);
+  };
+
+  const removeAllPhotos = () => {
+    for (const p of photos) {
+      URL.revokeObjectURL(p.url);
+      void deletePhoto(p.id);
+    }
+    setPhotos([]);
+    setViewerIndex(null);
   };
 
   // narrower track on phones: labels need a larger share of it
@@ -1417,7 +1430,7 @@ const cropFactor = isCustomSensor
         names={t.scenes}
         labels={{ title: t.backdrops, hint: t.backdropHint, close: t.close, groups: t.backdropGroups }}
       />
-      <PhotoGallery isOpen={galleryOpen} onClose={() => setGalleryOpen(false)} photos={photos} onOpen={setViewerIndex} labels={photoLabels} locale={lang} />
+      <PhotoGallery isOpen={galleryOpen} onClose={() => setGalleryOpen(false)} photos={photos} onOpen={setViewerIndex} onDeleteAll={removeAllPhotos} labels={photoLabels} locale={lang} />
       <PhotoViewer
         photos={photos}
         index={viewerIndex}
