@@ -1302,7 +1302,7 @@ const cropFactor = isCustomSensor
           current={sceneId}
           onPick={selectScene}
           names={t.scenes}
-          labels={{ title: t.backdrops, close: t.close }}
+          labels={{ title: t.backdrops, hint: t.backdropHint, close: t.close, groups: t.backdropGroups }}
         />
         <PhotoGallery
           isOpen={galleryOpen}
