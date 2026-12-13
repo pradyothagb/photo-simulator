@@ -1,4 +1,5 @@
 import React from "react";
+import "@fontsource-variable/dm-sans";
 import ReactDOM from "react-dom/client";
 import { ChakraProvider, extendTheme, type StyleFunctionProps } from "@chakra-ui/react";
 
@@ -14,18 +15,19 @@ const theme = extendTheme({
     useSystemColorMode: false,
   },
   fonts: {
-    heading: `Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`,
-    body: `Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`,
+    heading: `"DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`,
+    body: `"DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`,
     mono: `ui-monospace, "SF Mono", Menlo, Consolas, monospace`,
   },
   colors: {
-    gray: { 900: "#111318", 800: "#1a1d24", 750: "#20242c", 700: "#2a2f39" },
+    gray: { 900: "#0b1220", 800: "#111a2b", 750: "#162135", 700: "#1e2a40" },
+    blue: { 50: "#eef4ff", 100: "#dcebff", 200: "#bbd6fb", 300: "#7fb0f8", 400: "#4a8ff5", 500: "#1d6ef5", 600: "#165fd9", 700: "#124db2", 800: "#0f3d8c", 900: "#0b2c66" },
   },
   styles: {
     global: (props: StyleFunctionProps) => ({
       body: {
-        bg: mode("#f4f5f7", "#0e1014")(props),
-        color: mode("gray.800", "gray.100")(props),
+        bg: mode("#f5f9ff", "#070d18")(props),
+        color: mode("#0f172a", "#e6ecf5")(props),
         WebkitFontSmoothing: "antialiased",
       },
     }),
